@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-26",
+  "timezone": "Asia/Shanghai",
+  "entries": [
+    {
+      "id": "digital-lab-request",
+      "topic": "数电",
+      "title": "三人表决器与 138 译码器全加器实验",
+      "status": "discussed",
+      "detail": "整理实验教学提示词并请求图解与接线指导；没有将请求制作或继续执行当成实验完成。",
+      "evidence": [
+        {
+          "source": "codex://threads/01a2178f-09de-74b3-aa3d-f97e5c3d596c",
+          "excerpt": "把上面这份提示词改为实验二：用138译码器实现一位全加器电路的提示词"
+        }
+      ],
+      "next_action": "核对实验接线、真值表与用户实际验证结果。"
+    }
+  ]
+}

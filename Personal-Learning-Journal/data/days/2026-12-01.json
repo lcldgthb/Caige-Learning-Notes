@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-01",
+  "timezone": "Asia/Shanghai",
+  "entries": [
+    {
+      "id": "leetcode-38-attempt-1",
+      "topic": "算法",
+      "title": "38. 外观数列",
+      "status": "completed",
+      "detail": "进度表记载第 1 次完成，时间：2026-12-01 22:04。这代表一次练习完成，不等于长期熟练掌握。",
+      "evidence": [
+        {
+          "source": "https://github.com/lcldgthb/Caige-Learning-Notes/blob/e94b217fa67b229bb2a03690e281b524eb852815/算法精品课/优选算法精品课做题进度.md",
+          "excerpt": "4. [38\\. 外观数列](https://gitee.com/link?target=https%3A%2F%2Fleetcode.cn%2Fproblems%2Fcount-and-say%2F)✅️ 第1次：**2026-12-01 22:04**"
+        }
+      ],
+      "next_action": "后续用间隔复测检验独立迁移能力。",
+      "attempt": 1
+    }
+  ]
+}

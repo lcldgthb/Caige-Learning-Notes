@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-28",
+  "timezone": "Asia/Shanghai",
+  "entries": [
+    {
+      "id": "leetcode-560-attempt-2",
+      "topic": "算法",
+      "title": "560. 和为 K 的子数组",
+      "status": "completed",
+      "detail": "进度表记载第 2 次完成，时间：2026-11-28。这代表一次练习完成，不等于长期熟练掌握。",
+      "evidence": [
+        {
+          "source": "https://github.com/lcldgthb/Caige-Learning-Notes/blob/e94b217fa67b229bb2a03690e281b524eb852815/算法精品课/优选算法精品课做题进度.md",
+          "excerpt": "5. [560\\. 和为 K 的子数组](https://gitee.com/link?target=https%3A%2F%2Fleetcode.cn%2Fproblems%2Fsubarray-sum-equals-k%2F)✅️ 第1次：时间未记录；第2次：**2026-11-28**"
+        }
+      ],
+      "next_action": "后续用间隔复测检验独立迁移能力。",
+      "attempt": 2
+    },
+    {
+      "id": "leetcode-870-attempt-1",
+      "topic": "算法",
+      "title": "870. 优势洗牌",
+      "status": "completed",
+      "detail": "进度表记载第 1 次完成，时间：2026-11-28 22:46。这代表一次练习完成，不等于长期熟练掌握。",
+      "evidence": [
+        {
+          "source": "https://github.com/lcldgthb/Caige-Learning-Notes/blob/e94b217fa67b229bb2a03690e281b524eb852815/算法精品课/优选算法精品课做题进度.md",
+          "excerpt": "##### [870\\. 优势洗牌](https://gitee.com/link?target=https%3A%2F%2Fleetcode.cn%2Fproblems%2Fadvantage-shuffle%2F)✅️ 第1次：**2026-11-28 22:46**"
+        }
+      ],
+      "next_action": "后续用间隔复测检验独立迁移能力。",
+      "attempt": 1
+    }
+  ]
+}

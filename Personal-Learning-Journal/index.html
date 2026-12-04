@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>采哥的学习档案</title>
+<style>
+:root{--bg:#f5f5ef;--panel:#fff;--ink:#18392f;--muted:#57665e;--line:#d4dcd5;--accent:#21664e;--soft:#e6eee5;--amber:#885b1c}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif}a{color:var(--accent);overflow-wrap:anywhere}button,input,select{font:inherit;color:inherit}button,select{cursor:pointer}button,input,select{min-height:44px;border:1px solid var(--line);background:var(--panel);border-radius:7px;padding:8px 12px}button:hover{background:var(--soft)}button:active{transform:translateY(1px)}:focus-visible{outline:3px solid var(--accent);outline-offset:3px}header{padding:22px 4vw;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;align-items:center}.brand{font-weight:750;letter-spacing:.06em}.actions{display:flex;gap:10px;flex-wrap:wrap}main{max-width:1250px;margin:auto;padding:46px 32px}.eyebrow{color:var(--accent);letter-spacing:.12em;font-size:13px}h1{font-size:clamp(30px,4vw,52px);letter-spacing:-.05em;margin:8px 0 16px;line-height:1.2}h2{font-size:24px;margin:0 0 16px}h3{font-size:18px;margin:0}p{margin:10px 0}.intro{max-width:720px}.muted,small{color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid var(--line);margin:32px 0}.stat{padding:20px 0}.stat b{font-size:36px;display:block;font-variant-numeric:tabular-nums}.stat span{color:var(--muted)}.layout{display:grid;grid-template-columns:1fr 300px;gap:38px}.filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;margin:20px 0}.filters label{font-size:13px;display:grid;gap:6px}.dates{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0}.dates button[aria-pressed=true]{background:var(--accent);color:var(--panel)}.dates button{min-width:44px;padding:7px}.month{font-size:13px;color:var(--muted);margin-top:16px}.record{padding:22px 0;border-top:1px solid var(--line)}.record-head{display:flex;align-items:start;gap:12px;justify-content:space-between}.tag{white-space:nowrap;background:var(--soft);font-size:12px;padding:4px 8px;border-radius:4px}.tag.completed{background:var(--accent);color:white}.tag.follow_up{color:var(--amber)}.record summary{cursor:pointer;min-height:44px;padding-top:10px;color:var(--accent)}.evidence{border-left:2px solid var(--line);padding:0 14px;margin:10px 0;overflow-wrap:anywhere}.next{font-size:14px;color:var(--muted)}aside{border-left:1px solid var(--line);padding-left:28px}aside section{margin-bottom:30px}aside p{font-size:14px}.topic-bar{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}.empty{padding:32px;background:var(--soft)}footer{margin-top:44px;border-top:1px solid var(--line);padding-top:20px;font-size:13px;color:var(--muted)}.skip{position:absolute;top:-80px}.skip:focus{top:0;background:var(--panel);padding:12px}.dark{--bg:#15231f;--panel:#1e3028;--ink:#e9eee5;--muted:#b3c2b8;--line:#43574b;--accent:#a6d6b5;--soft:#2b4334;--amber:#f1c779}.dark .tag.completed{color:#15231f}noscript{display:block;padding:30px}@media(max-width:850px){.layout{grid-template-columns:1fr}aside{border-left:0;border-top:1px solid var(--line);padding:24px 0}.filters{grid-template-columns:1fr 1fr}.filters label:first-child{grid-column:1/-1}main{padding:30px 20px}header{align-items:start}.stat b{font-size:28px}}@media(prefers-reduced-motion:no-preference){button{transition:background .15s,transform .15s}}@media print{header,.filters,.dates,.actions{display:none}body{background:white;color:black}.layout{display:block}details{display:block}aside{border:0}}
+</style></head><body><a class="skip" href="#records">跳到学习记录</a><header><div class="brand">CAIGE / 学习档案</div><div class="actions"><button id="theme" aria-pressed="false">切换深色</button><button id="export">导出 JSON</button></div></header>
+<main><div class="eyebrow">PERSONAL LEARNING JOURNAL</div><h1>把学过的，变成看得见的积累。</h1><p class="intro muted">练习、讨论和待补的缺口，分别留下证据。以真实记录为起点，为下一次学习找准方向。</p><p id="coverage" class="muted"></p><div class="stats"><div class="stat"><b id="total">—</b><span>条可追溯记录</span></div><div class="stat"><b id="done">—</b><span>次已完成练习</span></div><div class="stat"><b id="active">—</b><span>天有可核实记录</span></div></div>
+<div class="layout"><section aria-labelledby="records"><h2 id="records">学习时间线</h2><p class="muted">筛选记录，展开查看来源与下一步。</p><div id="calendar" aria-label="按日期筛选"></div><div class="filters"><label>搜索内容<input id="search" type="search" placeholder="如：信号、卡诺图、560"></label><label>学习主题<select id="topic"><option value="">全部主题</option></select></label><label>记录状态<select id="status"><option value="">全部状态</option></select></label></div><button id="reset">重置筛选</button><p id="count" role="status" aria-live="polite"></p><div id="list"></div></section><aside><section><h2>学习方向</h2><div id="topics"></div><p class="muted">这里统计记录数量，不计算掌握百分比。</p></section><section><h2>下一步值得做</h2><div id="next-actions"></div><small>以上是建议，尚未计为完成。</small></section><section><h2>记录边界</h2><div id="limits"></div></section></aside></div><footer>离线可用 · 数据随页面保存 · 搜索不会修改原始记录。深色偏好保存在当前浏览器中。<br>无记录的日期仅代表证据缺失；已讨论不代表已掌握。</footer></main><noscript>请启用 JavaScript 使用交互筛选；也可阅读同目录 SUMMARY.md。</noscript>
+<script id="journal-data" type="application/json">{
+  "schema_version": 1,
+  "title": "采哥的学习档案",
+  "timezone": "Asia/Shanghai",
+  "coverage_start": "2026-11-21",
+  "coverage_end": "2026-12-04",
+  "verified_as_of": "2026-12-04",
+  "source_commit": "e94b217fa67b229bb2a03690e281b524eb852815",
+  "limitations": [
+    "原 ChatGPT 聊天全文在本次会话不可读取；导入来自已读取的本地 Codex 聊天记录与仓库带日期进度。",
+    "无记录不代表没有学习；不估算时长、连续学习天数或掌握百分比。",
+    "历史未记录的做题时间不补猜；同一轮改错和多次提交只算一次。",
+    "云端每日复盘任务尚未读取或更新；仓库中的维护提示词为待应用追加模块。"
+  ],
+  "days": [
+    {
+      "schema_version": 1,
+      "date": "2026-11-26",
+      "timezone": "Asia/Shanghai",
+      "entries": [
+        {
+          "id": "digital-lab-request",
+          "topic": "数电",
+          "title": "三人表决器与 138 译码器全加器实验",
+          "status": "discussed",
+          "detail": "整理实验教学提示词并请求图解与接线指导；没有将请求制作或继续执行当成实验完成。",
+          "evidence": [
+            {
+              "source": "codex://threads/01a2178f-09de-74b3-aa3d-f97e5c3d596c",
+              "excerpt": "把上面这份提示词改为实验二：用138译码器实现一位全加器电路的提示词"
+            }
+          ],
+          "next_action": "核对实验接线、真值表与用户实际验证结果。"
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "date": "2026-11-28",
+      "timezone": "Asia/Shanghai",
+      "entries": [
+        {
+          "id": "leetcode-560-attempt-2",
+          "topic": "算法",
+          "title": "560. 和为 K 的子数组",
+          "status": "completed",
+          "detail": "进度表记载第 2 次完成，时间：2026-11-28。这代表一次练习完成，不等于长期熟练掌握。",
+          "evidence": [
+            {
+              "source": "https://github.com/lcldgthb/Caige-Learning-Notes/blob/e94b217fa67b229bb2a03690e281b524eb852815/算法精品课/优选算法精品课做题进度.md",
+              "excerpt": "5. [560\\. 和为 K 的子数组](https://gitee.com/link?target=https%3A%2F%2Fleetcode.cn%2Fproblems%2Fsubarray-sum-equals-k%2F)✅️ 第1次：时间未记录；第2次：**2026-11-28**"
+            }
+          ],
+          "next_action": "后续用间隔复测检验独立迁移能力。",
+          "attempt": 2
+        },
+        {
+          "id": "leetcode-870-attempt-1",
+          "topic": "算法",
+          "title": "870. 优势洗牌",
+          "status": "completed",
+          "detail": "进度表记载第 1 次完成，时间：2026-11-28 22:46。这代表一次练习完成，不等于长期熟练掌握。",
+          "evidence": [
+            {
+              "source": "https://github.com/lcldgthb/Caige-Learning-Notes/blob/e94b217fa67b229bb2a03690e281b524eb852815/算法精品课/优选算法精品课做题进度.md",
+              "excerpt": "##### [870\\. 优势洗牌](https://gitee.com/link?target=https%3A%2F%2Fleetcode.cn%2Fproblems%2Fadvantage-shuffle%2F)✅️ 第1次：**2026-11-28 22:46**"
+            }
+          ],
+          "next_action": "后续用间隔复测检验独立迁移能力。",
+          "attempt": 1
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "date": "2026-11-29",
+      "timezone": "Asia/Shanghai",
+      "entries": [
+        {
+          "id": "leetcode-49-attempt-2",
+          "topic": "算法",
+          "title": "49. 字母异位词分组",
+          "status": "completed",
+          "detail": "进度表记载第 2 次完成，时间：2026-11-29 22:32。这代表一次练习完成，不等于长期熟练掌握。",
+          "evidence": [
+            {
+              "source": "https://github.com/lcldgthb/Caige-Learning-Notes/blob/e94b217fa67b229bb2a03690e281b524eb852815/算法精品课/优选算法精品课做题进度.md",
+              "excerpt": "5. [49\\. 字母异位词分组](https://gitee.com/link?target=https%3A%2F%2Fleetcode.cn%2Fproblems%2Fgroup-anagrams%2F)✅️ 第2次：**2026-11-29 22:32**"
+            }
+          ],
+          "next_action": "后续用间隔复测检验独立迁移能力。",
+          "attempt": 2
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "date": "2026-11-30",
+      "timezone": "Asia/Shanghai",
+      "entries": [
+        {
+          "id": "leetcode-34-attempt-1",
+          "topic": "算法",
+          "title": "34. 在排序数组中查找元素的第一个和最后一个位置",
+          "status": "completed",
+          "detail": "进度表记载第 1 次完成，时间：2026-11-30 16:12。这代表一次练习完成，不等于长期熟练掌握。",
+          "evidence": [
+            {
+              "source": "https://github.com/lcldgthb/Caige-Learning-Notes/blob/e94b217fa67b229bb2a03690e281b524eb852815/算法精品课/优选算法精品课做题进度.md",
+              "excerpt": "2. [34\\. 在排序数组中查找元素的第一个和最后一个位置](https://gitee.com/link?target=https%3A%2F%2Fleetcode.cn%2Fproblems%2Ffind-first-and-last-position-of-element-in-sorted-array%2F)✅️ 第1次：**2026-11-30 16:12**"
+            }
+          ],
+          "next_action": "后续用间隔复测检验独立迁移能力。",
+          "attempt": 1
+        },
+        {
+          "id": "leetcode-542-attempt-2",
+          "topic": "算法",
+          "title": "542. 01 矩阵",
+          "status": "completed",
+          "detail": "进度表记载第 2 次完成，时间：2026-11-30 17:39。这代表一次练习完成，不等于长期熟练掌握。",
+          "evidence": [
+            {
+              "source": "https://github.com/lcldgthb/Caige-Learning-Notes/blob/e94b217fa67b229bb2a03690e281b524eb852815/算法精品课/优选算法精品课做题进度.md",
+              "excerpt": "##### [542\\. 01 矩阵](https://gitee.com/link?target=https%3A%2F%2Fleetcode.cn%2Fproblems%2F01-matrix%2F)✅️ 第1次：时间未记录；第2次：**2026-11-30 17:39**"
+            }
+          ],
+          "next_action": "后续用间隔复测检验独立迁移能力。",
+          "attempt": 2
+        },
+        {
+          "id": "leetcode-79-attempt-2",
+          "topic": "算法",
+          "title": "79. 单词搜索",
+          "status": "completed",
+          "detail": "进度表记载第 2 次完成，时间：2026-11-30 16:42。这代表一次练习完成，不等于长期熟练掌握。",
+          "evidence": [
+            {
+              "source": "https://github.com/lcldgthb/Caige-Learning-Notes/blob/e94b217fa67b229bb2a03690e281b524eb852815/算法精品课/优选算法精品课做题进度.md",
+              "excerpt": "##### [79\\. 单词搜索](https://gitee.com/link?target=https%3A%2F%2Fleetcode.cn%2Fproblems%2Fword-search%2F)✅️ 第1次：时间未记录；第2次：**2026-11-30 16:42**"
+            }
+          ],
+          "next_action": "后续用间隔复测检验独立迁移能力。",
+          "attempt": 2
+        },
+        {
+          "id": "leetcode-746-attempt-1",
+          "topic": "算法",
+          "title": "746. 使用最小花费爬楼梯",
+          "status": "completed",
+          "detail": "进度表记载第 1 次完成，时间：2026-11-30 22:19。这代表一次练习完成，不等于长期熟练掌握。",
+          "evidence": [
+            {
+              "source": "https://github.com/lcldgthb/Caige-Learning-Notes/blob/e94b217fa67b229bb2a03690e281b524eb852815/算法精品课/优选算法精品课做题进度.md",
+              "excerpt": "##### [746\\. 使用最小花费爬楼梯](https://gitee.com/link?target=https%3A%2F%2Fleetcode.cn%2Fproblems%2Fmin-cost-climbing-stairs%2F)✅️ 第1次：**2026-11-30 22:19**"
+            }
+          ],
+          "next_action": "后续用间隔复测检验独立迁移能力。",
+          "attempt": 1
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "date": "2026-12-01",
+      "timezone": "Asia/Shanghai",
+      "entries": [
+        {
+          "id": "leetcode-38-attempt-1",
+          "topic": "算法",
+          "title": "38. 外观数列",
+          "status": "completed",
+          "detail": "进度表记载第 1 次完成，时间：2026-12-01 22:04。这代表一次练习完成，不等于长期熟练掌握。",
+          "evidence": [
+            {
+              "source": "https://github.com/lcldgthb/Caige-Learning-Notes/blob/e94b217fa67b229bb2a03690e281b524eb852815/算法精品课/优选算法精品课做题进度.md",
+              "excerpt": "4. [38\\. 外观数列](https://gitee.com/link?target=https%3A%2F%2Fleetcode.cn%2Fproblems%2Fcount-and-say%2F)✅️ 第1次：**2026-12-01 22:04**"
+            }
+          ],
+          "next_action": "后续用间隔复测检验独立迁移能力。",
+          "attempt": 1
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "date": "2026-12-02",
+      "timezone": "Asia/Shanghai",
+      "entries": [
+        {
+          "id": "leetcode-153-attempt-1",
+          "topic": "算法",
+          "title": "153. 寻找旋转排序数组中的最小值",
+          "status": "completed",
+          "detail": "进度表记载第 1 次完成，时间：2026-12-02 21:24。这代表一次练习完成，不等于长期熟练掌握。",
+          "evidence": [
+            {
+              "source": "https://github.com/lcldgthb/Caige-Learning-Notes/blob/e94b217fa67b229bb2a03690e281b524eb852815/算法精品课/优选算法精品课做题进度.md",
+              "excerpt": "7. [153\\. 寻找旋转排序数组中的最小值](https://gitee.com/link?target=https%3A%2F%2Fleetcode.cn%2Fproblems%2Ffind-minimum-in-rotated-sorted-array%2F)✅️ 第1次：**2026-12-02 21:24**"
+            }
+          ],
+          "next_action": "后续用间隔复测检验独立迁移能力。",
+          "attempt": 1
+        },
+        {
+          "id": "leetcode-1248-attempt-1",
+          "topic": "算法",
+          "title": "1248. 统计「优美子数组」",
+          "status": "completed",
+          "detail": "进度表记载第 1 次完成，时间：2026-12-02 22:23。这代表一次练习完成，不等于长期熟练掌握。",
+          "evidence": [
+            {
+              "source": "https://github.com/lcldgthb/Caige-Learning-Notes/blob/e94b217fa67b229bb2a03690e281b524eb852815/算法精品课/优选算法精品课做题进度.md",
+              "excerpt": "9. [1248\\. 统计「优美子数组」](https://gitee.com/link?target=https%3A%2F%2Fleetcode.cn%2Fproblems%2Fcount-number-of-nice-subarrays%2F)✅️ 第1次：**2026-12-02 22:23**"
+            }
+          ],
+          "next_action": "后续用间隔复测检验独立迁移能力。",
+          "attempt": 1
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "date": "2026-12-03",
+      "timezone": "Asia/Shanghai",
+      "entries": [
+        {
+          "id": "digital-ch2-review",
+          "topic": "数电",
+          "title": "逻辑化简、最小项与卡诺图",
+          "status": "discussed",
+          "detail": "聊天已展开第二章 PPT 题目、无关项和圈 0 求或—与式。未见用户独立检测结果，掌握程度待确认。",
+          "evidence": [
+            {
+              "source": "codex://threads/01a23a9a-da37-7df0-9af8-cbc7b3dea737",
+              "excerpt": "用户：老师PPT里面的题也要讲；助手讲解：2.4.3(4)、2.4.4(2)。"
+            }
+          ],
+          "next_action": "独立完成一题卡诺图，解释圈组与表达式的对应关系。"
+        },
+        {
+          "id": "digital-sequential-review",
+          "topic": "数电",
+          "title": "时序电路与存储器题讲解",
+          "status": "discussed",
+          "detail": "聊天已讨论 D 触发器同步更新、六状态循环、自校正条件与 8K×8 存储器地址线。讲解覆盖不计为课程完成。",
+          "evidence": [
+            {
+              "source": "codex://threads/01a23b6f-aea4-7591-a7f4-2457521ddc31",
+              "excerpt": "讲解包含 000↔111 非自校正循环、13 根地址线、8 根数据线、最高地址 1FFFH。"
+            }
+          ],
+          "next_action": "脱离答案推导状态表，并检查未使用状态的去向。"
+        },
+        {
+          "id": "linux-signal-stage",
+          "topic": "Linux",
+          "title": "当前学到信号：异常、MMU 与信号递送",
+          "status": "in_progress",
+          "detail": "用户明确说明学习已到 Linux 信号部分；聊天围绕硬件异常如何进入内核及产生 SIGSEGV 展开。",
+          "evidence": [
+            {
+              "source": "codex://threads/01a23bb2-0f8f-7bc1-922d-70fbf73bc587",
+              "excerpt": "当前的进度就是学习到了Linux信号部分"
+            }
+          ],
+          "next_action": "结合老师代码复现信号产生和处理，区分异常、中断、信号。"
+        },
+        {
+          "id": "linux-signal-set-recall",
+          "topic": "Linux",
+          "title": "信号集需要重新巩固",
+          "status": "follow_up",
+          "detail": "用户明确表示“刚学的，我又忘了”；保留为复习缺口，不推断已经补牢。",
+          "evidence": [
+            {
+              "source": "codex://threads/01a23c07-11ce-7740-b6d7-0dff58312d22",
+              "excerpt": "讲解一下信号集，刚学的，我又忘了"
+            }
+          ],
+          "next_action": "用 sigset_t 操作和 pending/block 位图做一次闭卷推演。"
+        },
+        {
+          "id": "study-two-workflows",
+          "topic": "学习方法",
+          "title": "区分期末突击与 C++ 网课伴学",
+          "status": "discussed",
+          "detail": "用户确认两套独立学习机制；助手报告已建立试用版 skills。教学效果仍待真实课程反馈，未计为学科成果。",
+          "evidence": [
+            {
+              "source": "codex://threads/01a239cb-2264-7422-b05d-3f270ddbbe29",
+              "excerpt": "我分两套机制……一是期末复习……二是计算机专业知识C++方向的学习"
+            }
+          ],
+          "next_action": "分别用真实课件试跑，按讲解、检测与笔记反馈修订。"
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "date": "2026-12-04",
+      "timezone": "Asia/Shanghai",
+      "entries": [
+        {
+          "id": "journal-maintenance-request",
+          "topic": "学习方法",
+          "title": "建立可持续维护的学习档案",
+          "status": "planned",
+          "detail": "用户授权在指定 GitHub 仓库创建正式学习档案并升级每日复盘任务；这是维护目标，不是课程完成记录。",
+          "evidence": [
+            {
+              "source": "codex://threads/01a240f7-b3a4-7e42-b1b4-44ef81ba6c51",
+              "excerpt": "导入近期经核实的 2026-11 下旬至 2026-12-04 学习记录，不虚构已完成成果"
+            }
+          ],
+          "next_action": "核实并更新原云端定时任务，确认保存后的配置。"
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script>
+'use strict';const data=JSON.parse(document.getElementById('journal-data').textContent), labels={completed:'已完成练习',discussed:'已讨论',in_progress:'学习中',follow_up:'待巩固',planned:'计划'},all=data.days.flatMap(d=>d.entries.map(e=>({...e,date:d.date}))).sort((a,b)=>b.date.localeCompare(a.date)||a.id.localeCompare(b.id));let chosen='';const $=id=>document.getElementById(id);function el(tag,text,cls){const x=document.createElement(tag);if(text!==undefined)x.textContent=text;if(cls)x.className=cls;return x}
+$('coverage').textContent=`${data.coverage_start} — ${data.coverage_end} · 核实截至 ${data.verified_as_of} · 北京时间`;$('total').textContent=all.length;$('done').textContent=all.filter(e=>e.status==='completed').length;$('active').textContent=data.days.length;
+const topics=[...new Set(all.map(e=>e.topic))].sort();for(const t of topics){const o=el('option',t);o.value=t;$('topic').append(o);const row=el('div',undefined,'topic-bar');row.append(el('span',t),el('b',all.filter(e=>e.topic===t).length));$('topics').append(row)}for(const [k,v] of Object.entries(labels)){const o=el('option',v);o.value=k;$('status').append(o)}for(const l of data.limitations)$('limits').append(el('p',l,'muted'));
+for(const e of all.filter(e=>['follow_up','in_progress','discussed'].includes(e.status)&&e.next_action).slice(0,3))$('next-actions').append(el('p',e.topic+'：'+e.next_action));
+function calendar(){const box=$('calendar');box.replaceChildren();let month='',row;for(let date=data.coverage_start;date<=data.coverage_end;){if(date.slice(0,7)!==month){month=date.slice(0,7);box.append(el('div',month,'month'));row=el('div',undefined,'dates');box.append(row)}const count=all.filter(e=>e.date===date).length,b=el('button',date.slice(8));b.type='button';b.dataset.date=date;b.setAttribute('aria-label',`${date}，${count} 条记录`);b.setAttribute('aria-pressed',String(chosen===date));b.title=count?`${count} 条记录`:'暂无可核实记录';if(!count)b.style.borderStyle='dashed';const day=date;b.onclick=()=>{chosen=chosen===day?'':day;calendar();render()};row.append(b);const dt=new Date(date+'T00:00:00Z');dt.setUTCDate(dt.getUTCDate()+1);date=dt.toISOString().slice(0,10)}}
+function render(){const q=$('search').value.trim().toLocaleLowerCase(),topic=$('topic').value,status=$('status').value;const rows=all.filter(e=>(!chosen||e.date===chosen)&&(!topic||e.topic===topic)&&(!status||e.status===status)&&(!q||[e.title,e.detail,e.next_action,...e.evidence.map(s=>s.excerpt)].join(' ').toLocaleLowerCase().includes(q)));$('count').textContent=`${chosen?chosen+' · ':''}显示 ${rows.length} / ${all.length} 条记录`;$('list').replaceChildren();if(!rows.length){$('list').append(el('p','当前筛选下暂无可核实记录。可以重置筛选查看全部。','empty'));return}for(const e of rows){const a=el('article',undefined,'record');a.dataset.id=e.id;const head=el('div',undefined,'record-head'),text=el('div');text.append(el('small',`${e.date} · ${e.topic}`),el('h3',e.title));head.append(text,el('span',labels[e.status],'tag '+e.status));a.append(head,el('p',e.detail));const d=el('details');d.append(el('summary','查看证据与下一步'));for(const s of e.evidence){const div=el('div',undefined,'evidence'),link=el('a',s.source.startsWith('https:')?'查看仓库原始记录':'查看来源聊天');link.href=s.source;div.append(el('p',s.excerpt),link);d.append(div)}if(e.next_action)d.append(el('p','建议：'+e.next_action,'next'));a.append(d);$('list').append(a)}}
+for(const id of ['search','topic','status'])$(id).addEventListener(id==='search'?'input':'change',render);$('reset').onclick=()=>{chosen='';$('search').value='';$('topic').value='';$('status').value='';calendar();render()};$('theme').onclick=()=>{const dark=document.documentElement.classList.toggle('dark');$('theme').setAttribute('aria-pressed',String(dark));$('theme').textContent=dark?'切换浅色':'切换深色';try{localStorage.setItem('caige-journal-theme',dark?'dark':'light')}catch{}};try{if(localStorage.getItem('caige-journal-theme')==='dark')$('theme').click()}catch{}$('export').onclick=()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=el('a');a.href=u;a.download='caige-learning-journal.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};calendar();render();
+</script></body></html>
