@@ -1,0 +1,321 @@
+{
+  "schema_version": 1,
+  "title": "采哥的学习档案",
+  "timezone": "Asia/Shanghai",
+  "coverage_start": "2026-11-21",
+  "coverage_end": "2026-12-04",
+  "verified_as_of": "2026-12-04",
+  "source_commit": "e94b217fa67b229bb2a03690e281b524eb852815",
+  "limitations": [
+    "原 ChatGPT 聊天全文在本次会话不可读取；导入来自已读取的本地 Codex 聊天记录与仓库带日期进度。",
+    "无记录不代表没有学习；不估算时长、连续学习天数或掌握百分比。",
+    "历史未记录的做题时间不补猜；同一轮改错和多次提交只算一次。",
+    "云端每日复盘任务尚未读取或更新；仓库中的维护提示词为待应用追加模块。"
+  ],
+  "days": [
+    {
+      "schema_version": 1,
+      "date": "2026-11-26",
+      "timezone": "Asia/Shanghai",
+      "entries": [
+        {
+          "id": "digital-lab-request",
+          "topic": "数电",
+          "title": "三人表决器与 138 译码器全加器实验",
+          "status": "discussed",
+          "detail": "整理实验教学提示词并请求图解与接线指导；没有将请求制作或继续执行当成实验完成。",
+          "evidence": [
+            {
+              "source": "codex://threads/01a2178f-09de-74b3-aa3d-f97e5c3d596c",
+              "excerpt": "把上面这份提示词改为实验二：用138译码器实现一位全加器电路的提示词"
+            }
+          ],
+          "next_action": "核对实验接线、真值表与用户实际验证结果。"
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "date": "2026-11-28",
+      "timezone": "Asia/Shanghai",
+      "entries": [
+        {
+          "id": "leetcode-560-attempt-2",
+          "topic": "算法",
+          "title": "560. 和为 K 的子数组",
+          "status": "completed",
+          "detail": "进度表记载第 2 次完成，时间：2026-11-28。这代表一次练习完成，不等于长期熟练掌握。",
+          "evidence": [
+            {
+              "source": "https://github.com/lcldgthb/Caige-Learning-Notes/blob/e94b217fa67b229bb2a03690e281b524eb852815/算法精品课/优选算法精品课做题进度.md",
+              "excerpt": "5. [560\\. 和为 K 的子数组](https://gitee.com/link?target=https%3A%2F%2Fleetcode.cn%2Fproblems%2Fsubarray-sum-equals-k%2F)✅️ 第1次：时间未记录；第2次：**2026-11-28**"
+            }
+          ],
+          "next_action": "后续用间隔复测检验独立迁移能力。",
+          "attempt": 2
+        },
+        {
+          "id": "leetcode-870-attempt-1",
+          "topic": "算法",
+          "title": "870. 优势洗牌",
+          "status": "completed",
+          "detail": "进度表记载第 1 次完成，时间：2026-11-28 22:46。这代表一次练习完成，不等于长期熟练掌握。",
+          "evidence": [
+            {
+              "source": "https://github.com/lcldgthb/Caige-Learning-Notes/blob/e94b217fa67b229bb2a03690e281b524eb852815/算法精品课/优选算法精品课做题进度.md",
+              "excerpt": "##### [870\\. 优势洗牌](https://gitee.com/link?target=https%3A%2F%2Fleetcode.cn%2Fproblems%2Fadvantage-shuffle%2F)✅️ 第1次：**2026-11-28 22:46**"
+            }
+          ],
+          "next_action": "后续用间隔复测检验独立迁移能力。",
+          "attempt": 1
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "date": "2026-11-29",
+      "timezone": "Asia/Shanghai",
+      "entries": [
+        {
+          "id": "leetcode-49-attempt-2",
+          "topic": "算法",
+          "title": "49. 字母异位词分组",
+          "status": "completed",
+          "detail": "进度表记载第 2 次完成，时间：2026-11-29 22:32。这代表一次练习完成，不等于长期熟练掌握。",
+          "evidence": [
+            {
+              "source": "https://github.com/lcldgthb/Caige-Learning-Notes/blob/e94b217fa67b229bb2a03690e281b524eb852815/算法精品课/优选算法精品课做题进度.md",
+              "excerpt": "5. [49\\. 字母异位词分组](https://gitee.com/link?target=https%3A%2F%2Fleetcode.cn%2Fproblems%2Fgroup-anagrams%2F)✅️ 第2次：**2026-11-29 22:32**"
+            }
+          ],
+          "next_action": "后续用间隔复测检验独立迁移能力。",
+          "attempt": 2
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "date": "2026-11-30",
+      "timezone": "Asia/Shanghai",
+      "entries": [
+        {
+          "id": "leetcode-34-attempt-1",
+          "topic": "算法",
+          "title": "34. 在排序数组中查找元素的第一个和最后一个位置",
+          "status": "completed",
+          "detail": "进度表记载第 1 次完成，时间：2026-11-30 16:12。这代表一次练习完成，不等于长期熟练掌握。",
+          "evidence": [
+            {
+              "source": "https://github.com/lcldgthb/Caige-Learning-Notes/blob/e94b217fa67b229bb2a03690e281b524eb852815/算法精品课/优选算法精品课做题进度.md",
+              "excerpt": "2. [34\\. 在排序数组中查找元素的第一个和最后一个位置](https://gitee.com/link?target=https%3A%2F%2Fleetcode.cn%2Fproblems%2Ffind-first-and-last-position-of-element-in-sorted-array%2F)✅️ 第1次：**2026-11-30 16:12**"
+            }
+          ],
+          "next_action": "后续用间隔复测检验独立迁移能力。",
+          "attempt": 1
+        },
+        {
+          "id": "leetcode-542-attempt-2",
+          "topic": "算法",
+          "title": "542. 01 矩阵",
+          "status": "completed",
+          "detail": "进度表记载第 2 次完成，时间：2026-11-30 17:39。这代表一次练习完成，不等于长期熟练掌握。",
+          "evidence": [
+            {
+              "source": "https://github.com/lcldgthb/Caige-Learning-Notes/blob/e94b217fa67b229bb2a03690e281b524eb852815/算法精品课/优选算法精品课做题进度.md",
+              "excerpt": "##### [542\\. 01 矩阵](https://gitee.com/link?target=https%3A%2F%2Fleetcode.cn%2Fproblems%2F01-matrix%2F)✅️ 第1次：时间未记录；第2次：**2026-11-30 17:39**"
+            }
+          ],
+          "next_action": "后续用间隔复测检验独立迁移能力。",
+          "attempt": 2
+        },
+        {
+          "id": "leetcode-79-attempt-2",
+          "topic": "算法",
+          "title": "79. 单词搜索",
+          "status": "completed",
+          "detail": "进度表记载第 2 次完成，时间：2026-11-30 16:42。这代表一次练习完成，不等于长期熟练掌握。",
+          "evidence": [
+            {
+              "source": "https://github.com/lcldgthb/Caige-Learning-Notes/blob/e94b217fa67b229bb2a03690e281b524eb852815/算法精品课/优选算法精品课做题进度.md",
+              "excerpt": "##### [79\\. 单词搜索](https://gitee.com/link?target=https%3A%2F%2Fleetcode.cn%2Fproblems%2Fword-search%2F)✅️ 第1次：时间未记录；第2次：**2026-11-30 16:42**"
+            }
+          ],
+          "next_action": "后续用间隔复测检验独立迁移能力。",
+          "attempt": 2
+        },
+        {
+          "id": "leetcode-746-attempt-1",
+          "topic": "算法",
+          "title": "746. 使用最小花费爬楼梯",
+          "status": "completed",
+          "detail": "进度表记载第 1 次完成，时间：2026-11-30 22:19。这代表一次练习完成，不等于长期熟练掌握。",
+          "evidence": [
+            {
+              "source": "https://github.com/lcldgthb/Caige-Learning-Notes/blob/e94b217fa67b229bb2a03690e281b524eb852815/算法精品课/优选算法精品课做题进度.md",
+              "excerpt": "##### [746\\. 使用最小花费爬楼梯](https://gitee.com/link?target=https%3A%2F%2Fleetcode.cn%2Fproblems%2Fmin-cost-climbing-stairs%2F)✅️ 第1次：**2026-11-30 22:19**"
+            }
+          ],
+          "next_action": "后续用间隔复测检验独立迁移能力。",
+          "attempt": 1
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "date": "2026-12-01",
+      "timezone": "Asia/Shanghai",
+      "entries": [
+        {
+          "id": "leetcode-38-attempt-1",
+          "topic": "算法",
+          "title": "38. 外观数列",
+          "status": "completed",
+          "detail": "进度表记载第 1 次完成，时间：2026-12-01 22:04。这代表一次练习完成，不等于长期熟练掌握。",
+          "evidence": [
+            {
+              "source": "https://github.com/lcldgthb/Caige-Learning-Notes/blob/e94b217fa67b229bb2a03690e281b524eb852815/算法精品课/优选算法精品课做题进度.md",
+              "excerpt": "4. [38\\. 外观数列](https://gitee.com/link?target=https%3A%2F%2Fleetcode.cn%2Fproblems%2Fcount-and-say%2F)✅️ 第1次：**2026-12-01 22:04**"
+            }
+          ],
+          "next_action": "后续用间隔复测检验独立迁移能力。",
+          "attempt": 1
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "date": "2026-12-02",
+      "timezone": "Asia/Shanghai",
+      "entries": [
+        {
+          "id": "leetcode-153-attempt-1",
+          "topic": "算法",
+          "title": "153. 寻找旋转排序数组中的最小值",
+          "status": "completed",
+          "detail": "进度表记载第 1 次完成，时间：2026-12-02 21:24。这代表一次练习完成，不等于长期熟练掌握。",
+          "evidence": [
+            {
+              "source": "https://github.com/lcldgthb/Caige-Learning-Notes/blob/e94b217fa67b229bb2a03690e281b524eb852815/算法精品课/优选算法精品课做题进度.md",
+              "excerpt": "7. [153\\. 寻找旋转排序数组中的最小值](https://gitee.com/link?target=https%3A%2F%2Fleetcode.cn%2Fproblems%2Ffind-minimum-in-rotated-sorted-array%2F)✅️ 第1次：**2026-12-02 21:24**"
+            }
+          ],
+          "next_action": "后续用间隔复测检验独立迁移能力。",
+          "attempt": 1
+        },
+        {
+          "id": "leetcode-1248-attempt-1",
+          "topic": "算法",
+          "title": "1248. 统计「优美子数组」",
+          "status": "completed",
+          "detail": "进度表记载第 1 次完成，时间：2026-12-02 22:23。这代表一次练习完成，不等于长期熟练掌握。",
+          "evidence": [
+            {
+              "source": "https://github.com/lcldgthb/Caige-Learning-Notes/blob/e94b217fa67b229bb2a03690e281b524eb852815/算法精品课/优选算法精品课做题进度.md",
+              "excerpt": "9. [1248\\. 统计「优美子数组」](https://gitee.com/link?target=https%3A%2F%2Fleetcode.cn%2Fproblems%2Fcount-number-of-nice-subarrays%2F)✅️ 第1次：**2026-12-02 22:23**"
+            }
+          ],
+          "next_action": "后续用间隔复测检验独立迁移能力。",
+          "attempt": 1
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "date": "2026-12-03",
+      "timezone": "Asia/Shanghai",
+      "entries": [
+        {
+          "id": "digital-ch2-review",
+          "topic": "数电",
+          "title": "逻辑化简、最小项与卡诺图",
+          "status": "discussed",
+          "detail": "聊天已展开第二章 PPT 题目、无关项和圈 0 求或—与式。未见用户独立检测结果，掌握程度待确认。",
+          "evidence": [
+            {
+              "source": "codex://threads/01a23a9a-da37-7df0-9af8-cbc7b3dea737",
+              "excerpt": "用户：老师PPT里面的题也要讲；助手讲解：2.4.3(4)、2.4.4(2)。"
+            }
+          ],
+          "next_action": "独立完成一题卡诺图，解释圈组与表达式的对应关系。"
+        },
+        {
+          "id": "digital-sequential-review",
+          "topic": "数电",
+          "title": "时序电路与存储器题讲解",
+          "status": "discussed",
+          "detail": "聊天已讨论 D 触发器同步更新、六状态循环、自校正条件与 8K×8 存储器地址线。讲解覆盖不计为课程完成。",
+          "evidence": [
+            {
+              "source": "codex://threads/01a23b6f-aea4-7591-a7f4-2457521ddc31",
+              "excerpt": "讲解包含 000↔111 非自校正循环、13 根地址线、8 根数据线、最高地址 1FFFH。"
+            }
+          ],
+          "next_action": "脱离答案推导状态表，并检查未使用状态的去向。"
+        },
+        {
+          "id": "linux-signal-stage",
+          "topic": "Linux",
+          "title": "当前学到信号：异常、MMU 与信号递送",
+          "status": "in_progress",
+          "detail": "用户明确说明学习已到 Linux 信号部分；聊天围绕硬件异常如何进入内核及产生 SIGSEGV 展开。",
+          "evidence": [
+            {
+              "source": "codex://threads/01a23bb2-0f8f-7bc1-922d-70fbf73bc587",
+              "excerpt": "当前的进度就是学习到了Linux信号部分"
+            }
+          ],
+          "next_action": "结合老师代码复现信号产生和处理，区分异常、中断、信号。"
+        },
+        {
+          "id": "linux-signal-set-recall",
+          "topic": "Linux",
+          "title": "信号集需要重新巩固",
+          "status": "follow_up",
+          "detail": "用户明确表示“刚学的，我又忘了”；保留为复习缺口，不推断已经补牢。",
+          "evidence": [
+            {
+              "source": "codex://threads/01a23c07-11ce-7740-b6d7-0dff58312d22",
+              "excerpt": "讲解一下信号集，刚学的，我又忘了"
+            }
+          ],
+          "next_action": "用 sigset_t 操作和 pending/block 位图做一次闭卷推演。"
+        },
+        {
+          "id": "study-two-workflows",
+          "topic": "学习方法",
+          "title": "区分期末突击与 C++ 网课伴学",
+          "status": "discussed",
+          "detail": "用户确认两套独立学习机制；助手报告已建立试用版 skills。教学效果仍待真实课程反馈，未计为学科成果。",
+          "evidence": [
+            {
+              "source": "codex://threads/01a239cb-2264-7422-b05d-3f270ddbbe29",
+              "excerpt": "我分两套机制……一是期末复习……二是计算机专业知识C++方向的学习"
+            }
+          ],
+          "next_action": "分别用真实课件试跑，按讲解、检测与笔记反馈修订。"
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "date": "2026-12-04",
+      "timezone": "Asia/Shanghai",
+      "entries": [
+        {
+          "id": "journal-maintenance-request",
+          "topic": "学习方法",
+          "title": "建立可持续维护的学习档案",
+          "status": "planned",
+          "detail": "用户授权在指定 GitHub 仓库创建正式学习档案并升级每日复盘任务；这是维护目标，不是课程完成记录。",
+          "evidence": [
+            {
+              "source": "codex://threads/01a240f7-b3a4-7e42-b1b4-44ef81ba6c51",
+              "excerpt": "导入近期经核实的 2026-11 下旬至 2026-12-04 学习记录，不虚构已完成成果"
+            }
+          ],
+          "next_action": "核实并更新原云端定时任务，确认保存后的配置。"
+        }
+      ]
+    }
+  ]
+}

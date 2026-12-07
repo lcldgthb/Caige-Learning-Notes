@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-03",
+  "timezone": "Asia/Shanghai",
+  "entries": [
+    {
+      "id": "digital-ch2-review",
+      "topic": "数电",
+      "title": "逻辑化简、最小项与卡诺图",
+      "status": "discussed",
+      "detail": "聊天已展开第二章 PPT 题目、无关项和圈 0 求或—与式。未见用户独立检测结果，掌握程度待确认。",
+      "evidence": [
+        {
+          "source": "codex://threads/01a23a9a-da37-7df0-9af8-cbc7b3dea737",
+          "excerpt": "用户：老师PPT里面的题也要讲；助手讲解：2.4.3(4)、2.4.4(2)。"
+        }
+      ],
+      "next_action": "独立完成一题卡诺图，解释圈组与表达式的对应关系。"
+    },
+    {
+      "id": "digital-sequential-review",
+      "topic": "数电",
+      "title": "时序电路与存储器题讲解",
+      "status": "discussed",
+      "detail": "聊天已讨论 D 触发器同步更新、六状态循环、自校正条件与 8K×8 存储器地址线。讲解覆盖不计为课程完成。",
+      "evidence": [
+        {
+          "source": "codex://threads/01a23b6f-aea4-7591-a7f4-2457521ddc31",
+          "excerpt": "讲解包含 000↔111 非自校正循环、13 根地址线、8 根数据线、最高地址 1FFFH。"
+        }
+      ],
+      "next_action": "脱离答案推导状态表，并检查未使用状态的去向。"
+    },
+    {
+      "id": "linux-signal-stage",
+      "topic": "Linux",
+      "title": "当前学到信号：异常、MMU 与信号递送",
+      "status": "in_progress",
+      "detail": "用户明确说明学习已到 Linux 信号部分；聊天围绕硬件异常如何进入内核及产生 SIGSEGV 展开。",
+      "evidence": [
+        {
+          "source": "codex://threads/01a23bb2-0f8f-7bc1-922d-70fbf73bc587",
+          "excerpt": "当前的进度就是学习到了Linux信号部分"
+        }
+      ],
+      "next_action": "结合老师代码复现信号产生和处理，区分异常、中断、信号。"
+    },
+    {
+      "id": "linux-signal-set-recall",
+      "topic": "Linux",
+      "title": "信号集需要重新巩固",
+      "status": "follow_up",
+      "detail": "用户明确表示“刚学的，我又忘了”；保留为复习缺口，不推断已经补牢。",
+      "evidence": [
+        {
+          "source": "codex://threads/01a23c07-11ce-7740-b6d7-0dff58312d22",
+          "excerpt": "讲解一下信号集，刚学的，我又忘了"
+        }
+      ],
+      "next_action": "用 sigset_t 操作和 pending/block 位图做一次闭卷推演。"
+    },
+    {
+      "id": "study-two-workflows",
+      "topic": "学习方法",
+      "title": "区分期末突击与 C++ 网课伴学",
+      "status": "discussed",
+      "detail": "用户确认两套独立学习机制；助手报告已建立试用版 skills。教学效果仍待真实课程反馈，未计为学科成果。",
+      "evidence": [
+        {
+          "source": "codex://threads/01a239cb-2264-7422-b05d-3f270ddbbe29",
+          "excerpt": "我分两套机制……一是期末复习……二是计算机专业知识C++方向的学习"
+        }
+      ],
+      "next_action": "分别用真实课件试跑，按讲解、检测与笔记反馈修订。"
+    }
+  ]
+}

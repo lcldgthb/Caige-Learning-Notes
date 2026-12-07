@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-04",
+  "timezone": "Asia/Shanghai",
+  "entries": [
+    {
+      "id": "journal-maintenance-request",
+      "topic": "学习方法",
+      "title": "建立可持续维护的学习档案",
+      "status": "planned",
+      "detail": "用户授权在指定 GitHub 仓库创建正式学习档案并升级每日复盘任务；这是维护目标，不是课程完成记录。",
+      "evidence": [
+        {
+          "source": "codex://threads/01a240f7-b3a4-7e42-b1b4-44ef81ba6c51",
+          "excerpt": "导入近期经核实的 2026-11 下旬至 2026-12-04 学习记录，不虚构已完成成果"
+        }
+      ],
+      "next_action": "核实并更新原云端定时任务，确认保存后的配置。"
+    }
+  ]
+}
