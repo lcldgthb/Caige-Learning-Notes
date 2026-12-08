@@ -229,10 +229,12 @@ function storeHandle(handle) {
     open.onerror=()=>reject(open.error);
     open.onsuccess=()=>{
       const database=open.result;
-      const transaction=database.transaction('handles','readwrite');
-      transaction.objectStore('handles').put(handle,'master');
-      transaction.oncomplete=()=>{ database.close();resolve(); };
-      transaction.onerror=()=>{ database.close();reject(transaction.error); };
+      try {
+        const transaction=database.transaction('handles','readwrite');
+        transaction.objectStore('handles').put(handle,'master');
+        transaction.oncomplete=()=>{ database.close();resolve(); };
+        transaction.onerror=()=>{ database.close();reject(transaction.error); };
+      } catch(error) { database.close();reject(error); }
     };
   });
 }
