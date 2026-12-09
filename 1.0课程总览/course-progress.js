@@ -1,6 +1,6 @@
 (function (root) {
   'use strict';
-  const MASTER_NAME = '2612月为止课程清单.md';
+  const MASTER_NAME = '2612月为止课程清单日常更新版.md';
   function cells(line) { return line.split(/(?<!\\)\|/).slice(1, -1).map(value => value.trim()); }
   function unescape(value) { return value.replace(/\\([|_*<>\[\]`\\])/g, '$1'); }
   function row(values) { return '| ' + values.join(' | ') + ' |'; }

@@ -93,6 +93,9 @@ x86/
 *.pro.user
 *.qbs.user
 *.pdf
+# 压缩包文件 
+*.zip
+
 # 老师板书和代码
 Linux系统编程老师的代码和板书113-master/
 C++直播主线课程老师的代码和板书/
@@ -125,4 +128,23 @@ secrets.*
 # 白话大模型：约260MB/390个文件，含超过 GitHub 100MB 单文件限制的 PDF（1 AI应用-白话大模型.pdf 103.9MB），
 # 且内含第三方项目 large-model-to-everybite-master，只保留在本地，不入库
 白话大模型/
+
+# ===================== 本机配置与课程大资料（2026-12-09，严禁提交） =====================
+# Obsidian / Claudian 本机配置、插件与会话记录
+.obsidian/
+.claudian/
+
+# 第三方开发环境与课程课件合集（约889MB/13361文件，含 VS Code、MinGW、draw.io、Python 环境）
+精品课课件/
+
+# 板书图片（仅保留 Markdown 文档；JPG/PNG 约177MB）
+算法精品课/算法精品课板书algorithm-master/**/*.jpg
+算法精品课/算法精品课板书algorithm-master/**/*.png
+
+# MySQL 板书压缩包与图片（保留课堂 SQL/文档）
+MySQL/MySQL/MySQL板书.rar
+MySQL/MySQL板书/
+
+# 网盘挂载标记（本机路径，不入库）
+**/.WeDrive
 
