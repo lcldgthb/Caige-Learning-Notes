@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="从老师的线程池和日志 Demo 理清任务路径；核对 Windows 目录树命令与实际购买力。"><title>每日学习复盘 · 2026-12-13</title>
+<style>
+:root{color-scheme:light;--ink:#192a34;--muted:#465a64;--accent:#075e62;--line:#d7e2df;--paper:#f2f7f4}*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.7 system-ui,"Microsoft YaHei",sans-serif}main{max-width:920px;margin:auto;padding:34px 20px 50px}header,section,nav{background:#fff;border:1px solid var(--line);border-radius:15px;padding:clamp(16px,4vw,32px);margin:0 0 18px}header{border-top:6px solid var(--accent)}h1,h2,h3{line-height:1.27;margin:0 0 .6em}h1{font-size:clamp(28px,5vw,43px)}h2{font-size:24px}h3{font-size:17px;margin-top:1.15em}p{margin:.65em 0}a{color:var(--accent);text-underline-offset:3px}.meta,small{color:var(--muted)}.meta{font-size:.91rem}.tag{display:inline-block;background:#e6f4ee;color:#164a3e;border-radius:7px;padding:2px 9px;font-size:.83rem;font-weight:650;margin:0 .3em .3em 0}.caution{background:#fff1d9;color:#684210}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:18px}.grid div{padding:13px 15px;background:#edf5f3;border-radius:10px}.grid strong{display:block;color:var(--accent)}nav{padding-block:14px}nav a{display:inline-block;margin:.2em .8em .2em 0}ul,ol{padding-left:1.45em}li{margin:.35em 0}pre{background:#152d35;color:#f4f8f9;overflow:auto;padding:13px 16px;border-radius:9px;font-size:.9rem}code{font-family:Consolas,monospace}summary{cursor:pointer;font-weight:650;color:var(--accent)}details{padding:12px 0;border-top:1px solid var(--line);margin-top:14px}.trace{padding:10px 14px;border-left:4px solid var(--accent);background:#f2f8f6}.table{overflow:auto}table{width:100%;border-collapse:collapse}th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}footer{padding:0 4px}@media print{body{background:white;font-size:11pt}main{padding:0}header,section,nav{border-radius:0;margin-bottom:8pt;padding:12pt}nav{display:none}pre{white-space:pre-wrap;color:#111;background:#eee}h2,h3{break-after:avoid}}
+</style></head><body><main>
+<header><p class="meta">学习档案 · <time datetime="2026-12-13">2026 年 12 月 13 日</time> · 北京时间 22:00 截止</p><h1>从提交任务到线程退出</h1><p>从老师的线程池和日志 Demo 理清任务路径；核对 Windows 目录树命令与实际购买力。</p><div class="grid"><div><strong>源码</strong>目录与 8 个附件逐一对上</div><div><strong>实测</strong>5 个工作线程启动并退出，10 条任务日志</div><div><strong>边界</strong>一次运行通过，不等于线程安全</div></div></header>
+<nav aria-label="本页目录"><a href="#pool">01 线程池与日志</a><a href="#tree">02 Windows 目录树</a><a href="#money">03 实际购买力</a><a href="#checked">04 核验与范围</a></nav>
+<section id="pool"><h2>01｜老师的线程池与日志 Demo</h2><span class="tag">源码已核对</span><span class="tag">助理实测</span><span class="tag caution">独立实现未确认</span>
+<h3>你问了什么</h3><p>你想跟着老师的示例重写日志和线程池，但不想一上来就把所有函数体挖空。本次对话先区分文件职责、所有权和实际调用链。你确认开始第一阶段，原对话给出了架构说明和注释版资料；独立实现不是这一步已经完成的成果。</p>
+<h3>以哪个版本为准</h3><p>以目录树中的 <code>6. ThreadPool</code> 为准。我按目录树和真实附件核对了 8 项。上传名中的 <code>(1)</code>、<code>(2)</code>、<code>(4)</code> 是同名文件的区分后缀，编译副本还原了项目内的文件名。其他实验目录出现的 <code>BlockQueue.hpp</code> 并不是这版的依赖：本版直接使用 <code>std::queue&lt;T&gt;</code>。</p>
+<div class="table"><table><thead><tr><th>文件</th><th>负责什么</th></tr></thead><tbody>
+<tr><td>Mutex.hpp · Cond.hpp</td><td><code>Mutex</code> 和 <code>LockGuard</code> 管加解锁；<code>Cond</code> 封装等待、唤醒一个、广播。</td></tr>
+<tr><td>Thread.hpp</td><td>封装一个 pthread，把 C 风格入口转成对象回调。</td></tr>
+<tr><td>ThreadPool.hpp</td><td>保存工作线程和共享队列，管理提交、等待、取任务和关闭。</td></tr>
+<tr><td>Task.hpp</td><td>本例实际传入的 <code>task_t</code> 是无参数、无返回值的可调用对象；<code>Download()</code> 仅记日志，不发起下载。</td></tr>
+<tr><td>Log.hpp</td><td>拼出日志，按控制台或文件策略输出。日志临时对象析构时输出；并非独立线程异步写日志。</td></tr>
+<tr><td>Main.cc · Makefile</td><td>选择控制台日志，启动示例并提交任务；Makefile 用 C++17 构建。</td></tr></tbody></table></div>
+<h3>一个任务怎样走完</h3><p class="trace"><code>main</code> → <code>GetInstance()</code>（首次启动线程）→ <code>Enqueue(Download)</code> → 共享队列 → 工作线程 <code>HandlerTask()</code> → 锁内取出 → 解锁 → 执行任务。</p>
+<p>工作线程的另一条入口链是 <code>Thread::Start()</code> → <code>pthread_create(..., Routine, this)</code> → 静态 <code>Routine</code> 把参数转回 <code>Thread*</code> → 调用保存的 <code>_func</code>。静态入口没有隐式 <code>this</code>，所以通过参数显式传对象。只让队列操作及等待谓词受锁保护，不把慢任务包在锁里；否则一个工作线程执行任务时，其他工作线程也取不到队列。</p>
+<p>这里的等待条件是「队列空且池还在运行」。<code>Wait</code> 阻塞时放开互斥锁，返回前重新拿锁；用 <code>while</code> 重查，因为醒来不等于还有任务。退出条件是「池已停且队列空」：按设计先处理队列余项，再退出；<code>Join()</code> 等待线程真正结束，不负责把它们叫醒。</p>
+<details><summary>进一层：源码里的隐患与实测边界</summary>
+<ul><li><strong>关闭和提交不是一件原子动作。</strong> <code>ThreadPool.hpp:85–90、109、131–136</code> 中，<code>Stop()</code> 写普通布尔值 <code>_isrunning</code> 时未持队列锁，<code>Enqueue()</code> 也在锁外先读它。并发调用有数据竞争；即使只把标志改成原子变量，也不能自动保证「检查未关闭＋入队」与关闭互斥。</li>
+<li><strong>单例的外层读没受锁保护。</strong> <code>ThreadPool.hpp:68–77</code> 在锁外读普通指针 <code>inc</code>，却在锁内写它，而且写入后才调用 <code>Start()</code>。内层再检查一次不等于外层读可信，更不是初始化完成的保证。</li>
+<li><strong>通知不等于每个任务都有一个工作线程。</strong> <code>Enqueue()</code> 只在「所有线程都等待」时通知一个；一条慢任务执行时即使还有睡着的线程，新任务也可能没有唤醒它们。单次示例可以完成，不代表忙时能充分利用所有线程。</li>
+<li><strong>日志策略的析构是另一件事。</strong> <code>Log.hpp:26、222</code> 中，<code>unique_ptr&lt;LogStrategy&gt;</code> 持有派生对象，基类析构却非虚。普通通过基类指针销毁派生对象的路径存在未定义行为；正常打印不能反证来源代码没有问题。</li></ul>
+<p>这些是源码走查结论，不是压力测试结果；没有改动老师源码，也没有替你写自主实现。</p></details>
+<p><a href="https://chatgpt.com/c/6b1e9f59-a278-83e8-8699-5aa65d675fbe?messageId=b334cc20-17ce-4f2a-9956-bdff0413be1c">目录树、版本说明和原始附件</a> · <a href="https://chatgpt.com/c/6b1e9f59-a278-83e8-8699-5aa65d675fbe?messageId=74eadf55-4118-46be-9aad-5939cdec7cfc">项目全景分析与阅读资料</a></p></section>
+<section id="tree"><h2>02｜PowerShell：看见目录，也看见文件</h2><span class="tag">原聊有使用结果</span>
+<p>你想看 <code>lesson36</code> 的完整文件树。Windows 的 <code>tree</code> 默认只画目录，<code>-a</code> 在当时的 Windows 命令里被当作路径，才出现了「无效的路径」；不是项目没有源码。</p>
+<pre><code class="language-powershell">tree /F /A # /F 列出文件；/A 改用 ASCII 绘制树枝，便于复制
+Get-ChildItem -Force -Recurse # 递归列出条目，包含隐藏项；输出不是树状图</code></pre>
+<p>你随后贴出的结果直接显示了 <code>6. ThreadPool</code> 下的 8 个文件。<code>/A</code> 只控制画树的字符，不是显示隐藏文件的开关。<a href="https://chatgpt.com/c/6b1ea001-d0e8-83ec-afdf-4f3c90841afd?messageId=65ac459c-00db-4562-b4bd-c0813dfe31ae">打开问题原文</a></p></section>
+<section id="money"><h2>03｜通识：账户多了钱，购买力为何会降</h2><span class="tag">算例已复核</span>
+<p>微课区分名义余额和实际购买力。假设 1,000 元变成 1,030 元，但原来 1,000 元的一篮子商品涨到 1,050 元，年底的钱只相当于年初的 <strong>980.95 元</strong>。确切实际收益率是 <strong>1.03 ÷ 1.05 − 1 ≈ −1.90%</strong>；把 3% 减 5% 得到的 −2% 只是近似。</p>
+<p>同理，月薪上涨 4%、假设物价上涨 5%，实际购买力约降 0.95%；若月预算 2,000 元且物价连续五年每年涨 3%，维持同等购买力约需 2,318.55 元。这里都是教学假设，不是实时通胀数据。<a href="https://chatgpt.com/c/6afc2101-d2c0-83e9-91a8-8009b33d811a?messageId=8c717e9d-c530-4054-9883-7f2048f553f1">打开原微课</a>。</p>
+<p>我回读了<a href="https://chatgpt.com/library?file_id=libfile_01999006b9ec8191b4b3f784eb6275dd&amp;account_id=personal">原通识总集</a>：仍保留原有 14 张卡的日期标记，新增 12 月 13 日「实际购买力」一次，现在是 15 张卡。没有另外创建总集。</p></section>
+<section id="checked"><h2>04｜本次已核对与未核实</h2>
+<ul><li>我在隔离的 Linux 目录用 8 个源码附件的文本副本，还原文件名后按 Makefile 编译并运行原 Demo。程序正常退出；日志计到 5 次启动、10 条任务日志、5 次工作线程退出和 5 次 Join 成功。没改用户电脑上的课件。</li><li>该运行按原 <code>main</code> 逐次提交同一个日志任务。它不验证多提交者、并发关闭、每个任务的唯一身份或所有调度顺序，也不是对用户自主实现的测试。</li><li>范围：北京时间 12 月 13 日 00:00–22:00，通过可访问的普通 ChatGPT 对话索引、原始消息、8 个附件和本 Dot 私聊核对。找到两条技术对话和当日一条通识推送；不把推送或讨论等同已掌握，不保证覆盖未索引或其他工具中的记录。</li></ul></section>
+<footer><a href="../学习总览.html">返回学习总览</a><p class="meta">正文可离线阅读，原聊和通识总集链接需联网。</p></footer></main></body></html>
