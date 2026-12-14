@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>慢任务会挡住谁？ · 线程池实验</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#142d40;--dim:#4e6474;--line:#d4dfe4;--blue:#1356aa;--navy:#122c42;--a:#66c1ff;--b:#57e1bb;--gold:#ffd38a;--mono:Consolas,"SFMono-Regular",monospace}
+body{margin:0;background:#edf3f6;color:var(--ink);font:16px/1.6 "Microsoft YaHei UI","PingFang SC","Noto Sans CJK SC",sans-serif}
+main{width:min(1140px,94%);margin:0 auto;padding:24px 0 48px}
+button,select{color:inherit;font:inherit;cursor:pointer;border-radius:7px;background:white;border:1px solid #b7cbd7;font-weight:600;min-height:42px;padding:7px 16px;font-size:15px}
+button:disabled{opacity:.45;cursor:default}
+button:enabled:hover,select:hover{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #da8503;outline-offset:3px}
+svg{display:block;flex-shrink:0}
+header,.row,.tools,.ctl,.mode,.qstrip,.strip,.choice,.readout,.prog,.answer,.logo{display:flex;align-items:center}
+header,.tools,.strip,.answer,.readout,.prog{justify-content:space-between}
+header,.tools,.choice,.ctl,.answer,.logo,.readout{gap:12px}
+header{padding-bottom:17px}
+.logo{font-size:15px;color:var(--dim)}
+.logo strong{font-size:16px;color:var(--ink)}
+.logo svg{width:38px}
+.reset{background:none;display:flex;align-items:center;gap:7px;border-color:transparent;color:var(--dim);padding:6px 12px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(29px,3.5vw,43px);line-height:1.25;letter-spacing:-.045em}
+h2{font-size:19px;line-height:1.5}
+.heading{display:flex;align-items:end;justify-content:space-between;gap:18px;margin-bottom:22px}
+.heading p{color:var(--dim);margin-top:8px}
+.speed{white-space:nowrap;display:flex;align-items:center;gap:12px;color:var(--dim);font-size:15px}
+select{color:var(--ink);padding:6px 12px}
+.lab{background:white;border-radius:16px;box-shadow:0 3px 10px #0d35420c,0 0 0 1px #163d4b12}
+.tools{padding:13px 20px;flex-wrap:wrap}
+.mode{background:#e7eef3;border-radius:9px;padding:4px;gap:3px}
+.mode button{background:none;color:#456071;border-color:transparent;min-height:37px;padding:5px 15px}
+.mode button[aria-pressed="true"]{color:#fff;background:var(--blue);box-shadow:0 1px 4px #163d4b18}
+.mode button[aria-pressed="true"]:hover,.go:enabled:hover{background:#0d447f}
+.tools p{font-size:14px;color:var(--dim)}
+code,time,.n,.axes{font-family:var(--mono)}
+.panel{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(355px,1fr)}
+.monitor{color:white;background:var(--navy);padding:22px 30px 25px;min-width:0}
+.strip{border-bottom:1px solid #ffffff30;padding-bottom:17px;gap:16px}
+.qstrip{gap:9px;min-width:0}
+.qstrip b{font-size:15px;font-weight:500;color:#d9e6f0;white-space:nowrap}
+.queue{display:flex;gap:5px;min-height:36px;align-items:center;color:#bacddd}
+.job{font-size:14px;font-weight:700;color:var(--navy);border-radius:5px;padding:6px 10px;white-space:nowrap;line-height:1.5}
+.one{background:var(--a)}
+.two{background:var(--b)}
+.lock{gap:8px;color:#d8e7ef;font-size:15px;white-space:nowrap}
+.lock.held{color:var(--gold)}
+.lock.held path{transform:translateX(-2px)}
+.readout{padding:17px 0 11px}
+.readout h2{font-size:16px;font-weight:500;color:#d9e6f0}
+time{font-weight:600;font-size:22px;line-height:1.1;font-variant-numeric:tabular-nums}
+.lanes{display:grid;grid-template-columns:102px 1fr;row-gap:13px;align-items:center}
+.label{font-size:16px;font-weight:bold;line-height:1.3}
+.label small{display:block;color:#fff;font-size:14px;font-weight:400;margin-top:3px}
+.ax{color:var(--a)}
+.bx{color:var(--b)}
+.tracks{grid-column:2;grid-row:1 / 4;position:relative;display:grid;grid-template-rows:44px 44px 17px;gap:13px;margin-right:8px}
+.track{background:#244159;position:relative;border-radius:5px;overflow:hidden}
+.ticks{background-image:linear-gradient(to right,#c7e2ff26 1px,transparent 1px);background-size:calc(100% / var(--end)) 100%;position:absolute;inset:0 0 30px;border-right:1px solid #c7e2ff26;pointer-events:none}
+.axes{position:relative;font-size:13px;color:#c3d5e1}
+.axes span{position:absolute;transform:translateX(-50%);line-height:1.2}
+.piece{display:flex;align-items:center;justify-content:center;position:absolute;top:0;bottom:0;border-radius:4px;font-size:14px;font-weight:700;line-height:1.2;color:var(--navy);white-space:nowrap}
+.piece.plan{opacity:.93;border:1px dashed currentColor;background:#213e54}
+.piece.plan.one{color:var(--a)}
+.piece.plan.two{color:var(--b)}
+.wait{border:1px solid var(--gold);color:var(--gold);background:repeating-linear-gradient(-45deg,#665139 0 5px,#4b4338 5px 10px)}
+.head{position:absolute;top:-3px;bottom:27px;width:2px;background:white;box-shadow:0 0 3px #122c4270;transform:translateX(-50%)}
+.head:before{content:"";position:absolute;left:-4px;top:-2px;border:5px solid transparent;border-top-color:white}
+.hint{position:absolute;inset:0;display:grid;place-items:center;color:#d2e0e9;font-size:14px}
+.note{font-size:14px;line-height:1.5;color:#bed0df;margin-top:14px}
+.source{padding:21px 22px 14px;background:#f7fafc;border-block:1px solid var(--line);min-width:0}
+.source h2{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:17px}
+.source h2 svg{color:#1961a7}
+.lines{padding:14px 0 8px;font:16px/1.68 var(--mono);font-variant-ligatures:none}
+.line{display:flex;white-space:pre;border-radius:3px;align-items:center}
+.line.current{background:#ffedc6;box-shadow:inset 3px 0 #d08323;color:#5b3804}
+.line.call:not(.current){background:#dbeafc;color:#094788}
+
+.n{width:44px;font-size:13px;color:#5a7383;text-align:right;padding-right:14px;flex-shrink:0}
+.source p{color:var(--dim);font-size:14px;line-height:1.55}
+.answer{padding:21px 24px;min-height:111px}
+.answer p{font-size:15px;color:var(--dim);margin-top:4px}
+.answer .choice{flex-shrink:0;gap:8px}
+.choice button{color:var(--blue);background:#f5faff;border-color:#9abce2}
+.choice button[aria-pressed=true]{background:var(--blue);color:white}
+.outcome{color:#075a4e;font-size:15px;white-space:nowrap;font-weight:700}
+.outcome.miss{color:#955e0c}
+.ctl{padding:14px 22px;border-top:1px solid var(--line);gap:10px}
+.go{background:var(--blue);border-color:var(--blue);color:white;min-width:110px}
+.prog{min-width:110px;gap:12px;flex:1;margin-right:12px}
+.prog span{white-space:nowrap;color:var(--dim);font-size:14px}
+progress{width:100%;height:7px;border:none;display:block;background:#e0e9ed;border-radius:10px;overflow:hidden;accent-color:var(--blue)}
+progress::-webkit-progress-bar{background:#e0e9ed}
+progress::-webkit-progress-value{background:var(--blue)}
+#comparison{border-top:1px solid var(--line);padding:18px 24px 23px}
+#comparison h2{margin-bottom:10px}
+.compareRow{display:grid;grid-template-columns:90px 1fr 58px;align-items:center;font-size:15px;margin-bottom:10px}
+.compareRow span:last-child{text-align:right}
+.band{height:16px;border-radius:3px}
+#comparison p,.foot p,.foot li{font-size:15px;color:var(--dim);line-height:1.75}
+.foot{margin:20px 3px}
+details{border-bottom:1px solid #c8d8df;padding:12px 0}
+summary{font-weight:650;cursor:pointer}
+.foot p,.foot ol{margin:10px 0 5px 19px;max-width:79ch;overflow-wrap:anywhere}
+.foot ol{padding-left:1.2em}
+.foot code{font-size:15px;color:#1a4c74}
+[hidden]{display:none!important}
+@media(min-width:791px) and (max-height:800px){
+main{padding-top:7px}
+header{padding-bottom:7px}
+.heading{margin-bottom:12px}
+h1{font-size:36px}
+.tools{padding-block:10px}
+.answer{padding-block:13px;min-height:92px}
+.ctl{padding-block:11px}
+}
+@media(max-width:980px){
+.panel{grid-template-columns:minmax(0,1fr) 316px}
+.monitor{padding:18px}
+.source{padding:18px 14px}
+.lines{font-size:15px}
+.n{width:37px;padding-right:10px}
+.lanes{grid-template-columns:84px 1fr}
+.answer{align-items:start;gap:15px;flex-wrap:wrap}
+}
+@media(max-width:790px){
+main{width:min(96%,660px);padding:13px 0 24px}
+header{padding:0 5px 12px}
+.heading{display:block;padding:0 8px;margin-bottom:12px}
+.heading p{font-size:15px;margin-top:5px}
+.logo,.logo strong,.reset{font-size:14px}
+.logo{gap:7px}
+.logo svg{width:30px}
+.speed{margin-top:10px;font-size:14px;gap:8px}
+select{min-height:35px;padding:2px 12px}
+.panel{display:flex;flex-direction:column}
+.monitor{padding:16px 14px}
+.source{padding:12px 16px}
+.lines{padding:6px 0;line-height:1.4}
+.source h2{font-size:16px}
+.tools{padding:10px;gap:6px}
+.tools p{display:none}
+.mode{flex:1}
+.mode button{font-size:14px;padding:5px 6px;flex:1;white-space:nowrap}
+.answer{padding:14px 15px;min-height:0;gap:10px}
+.answer h2{font-size:17px}
+.answer p{font-size:14px}
+.ctl{flex-wrap:wrap;padding:12px}
+.prog{flex-basis:100%;margin:0}
+.ctl button{flex:1;padding:5px 9px}
+.choice{width:100%}
+.choice button{padding:6px;font-size:14px;flex:1}
+.go{min-width:84px}
+.note{margin-top:10px;font-size:13px}
+.strip{padding-bottom:12px;gap:5px}
+.qstrip{gap:6px}
+.job,.qstrip b,.lock{font-size:13px}
+.job{padding:4px 7px}
+.queue{min-height:30px}
+.lock{gap:4px}
+.readout{padding:12px 0 10px}
+.tracks{grid-template-rows:39px 39px 17px;gap:10px}
+.ticks{bottom:27px}
+.head{bottom:24px}
+.lanes{grid-template-columns:74px 1fr;row-gap:10px}
+.label{font-size:14px}
+.label small{font-size:13px}
+.piece{font-size:13px}
+.foot{margin:10px}
+#comparison{padding:14px 16px}
+}
+@media(max-width:390px){
+main{width:100%}
+.heading,header{padding-inline:12px}
+.lab{border-radius:0}
+.logo span{display:none}
+.monitor{padding:14px 10px}
+.strip{flex-wrap:wrap}
+.qstrip b,.job,.lock{font-size:12px}
+.piece{font-size:12px}
+.source{padding:10px 13px}
+.lines{font-size:14px}
+.ctl button{font-size:14px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="logo"><svg viewBox="0 0 40 32" aria-hidden="true" fill="none" stroke-width="5" stroke-linecap="round"><path d="M4 7h9c6 0 7 18 14 18h9" stroke="#1356aa"/><path d="M4 25h9c6 0 7-18 14-18h9" stroke="#008769"/></svg><strong>线程池实验</strong><span> / </span>lesson 36</div>
+<button id="reset" class="reset"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 4v6h6M4 9a9 9 0 1 1 0 7"/></svg>重置</button>
+</header>
+<div class="heading">
+<div><h1>慢任务会挡住谁？</h1>
+<p>两个工作线程，共用一把队列锁。移动 <code>t();</code> 这一行，看看两个任务能否同时执行。</p></div>
+<label class="speed">慢任务耗时<select id="slow"><option value="3">3 秒</option><option value="5" selected>5 秒</option><option value="8">8 秒</option></select></label>
+</div>
+<section class="lab" aria-label="队列锁作用域实验">
+<div class="tools">
+<div class="mode" role="group" aria-label="任务执行位置">
+<button id="outside" aria-pressed="true">锁外执行 · 原版</button><button id="inside" aria-pressed="false">锁内执行 · 对照</button>
+</div>
+<p>可在同一步切换方案，观察锁和队列的变化</p>
+</div>
+<div class="panel">
+<div class="monitor">
+<div class="strip">
+<div class="qstrip"><b>队列</b><div id="queue" class="queue"></div></div>
+<div class="row lock" id="lockLabel">
+<svg width="19" height="21" viewBox="0 0 22 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path id="shackle" d="M6 10V7a5 5 0 0 1 10 0"/><rect x="3" y="10" width="16" height="12" rx="2"/><line x1="11" x2="11" y1="15" y2="17"/></svg>
+<span id="lock"></span></div>
+</div>
+<div class="readout"><h2>执行时间线</h2><time id="clock"></time></div>
+<div class="lanes">
+<div class="label ax">线程 A<small id="stateA"></small></div>
+<div class="label bx">线程 B<small id="stateB"></small></div>
+<div class="tracks" aria-hidden="true">
+<div class="track" id="trackA"></div>
+<div class="track" id="trackB"></div>
+<div class="axes" id="ticks"></div>
+<div class="ticks"></div><div class="head" id="head"></div>
+</div>
+</div>
+<p class="note" id="legend"></p>
+</div>
+<div class="source">
+<h2><svg width="21" height="20" viewBox="0 0 22 20" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true"><path d="m6 5-5 5 5 5m10-10 5 5-5 5M13 1 9 19"/></svg> HandlerTask()</h2>
+<div id="lines" class="lines"></div>
+<p id="sourceNote"></p>
+</div>
+</div>
+<div class="answer">
+<div aria-live="polite" aria-atomic="true"><h2 id="title"></h2><p id="explain"></p></div>
+<div class="choice" id="choices" role="group" aria-label="预测线程 B 的行为">
+<button id="yes">能先取走</button><button id="no">要等 A 完成</button></div>
+<strong class="outcome" id="outcome" hidden></strong>
+</div>
+<div class="ctl">
+<div class="prog"><span id="counter"></span><progress id="progress" max="6" value="0" aria-label="推演进度"></progress></div>
+<button id="prev">上一步</button>
+<button id="next" class="go">下一步</button>
+<button id="end">看对比</button>
+</div>
+<div id="comparison" hidden>
+<h2>从第一项开始到两项都结束</h2>
+<div class="compareRow"><span>锁外执行</span><div class="band" id="shortBar" style="background:#07866d"></div><span id="shortTime"></span></div>
+<div class="compareRow"><span>锁内执行</span><div class="band" style="background:#ae631b"></div><span id="longTime"></span></div>
+<p id="takeaway"></p>
+</div>
+</section>
+<div class="foot">
+<details><summary>为什么输出和真实线程池可能不同？</summary>
+<p>这是人为选定的一条调度路径。两项独立且正常返回的任务已经入队，A 先取慢任务，B 在 A 开始执行后立刻尝试取快任务。两线程均已就绪，每人只取一次。忽略取任务、调度与加解锁耗时，多个事件可标作同一秒。锁外执行时假设两任务能充分重叠。真实机器上线程即使可以取任务，也未必立刻被调度。</p>
+<p>课堂源码位置为 <code>lesson36/lesson36-注释前源码-20261213/6. ThreadPool/ThreadPool.hpp</code>，见第 105–126 行。图中把 lockguard 简写为 guard，省略了队列为空时的等待、停止判断、日志和循环。锁内对照将第 126 行移到第 125 行的右花括号前，其余数字沿用原行号。实验没有模拟通知策略、关闭竞态或任务内部访问共享状态，也没有运行真实线程。</p>
+</details>
+<details><summary>面试练习与本地验证</summary>
+<ol>
+<li>合上代码，解释是谁释放了锁。说出为什么队列空了仍可能有任务在执行。</li>
+<li>如果调换队列中两个任务的顺序，快任务先完成时，慢任务能在快任务结束前开始吗？分别说明两种作用域的行为。</li>
+<li>在自己的独立练习里，可以把两个任务预先放好，让两个已就绪的线程各取一次。用单调时钟记录取锁前、拿到锁、任务开始和结束的时间，事后按时间排序。只改执行位置再跑几轮，看时间区间是否重叠。一次运行无法证明线程安全。</li>
+</ol>
+</details>
+</div>
+</main>
+<script>
+"use strict";
+const el = id => document.getElementById(id);
+let inside = false, step = 0, prediction = null;
+const fast = 2;
+function selectMode(lockInside) {
+  if (inside !== lockInside) {
+    inside = lockInside;
+    prediction = null;
+    step = Math.min(step, inside ? 6 : 5);
+    render();
+  }
+}
+function bar(kind,start,length,width,label,plan) {
+  return '<span class="piece '+kind+(plan?' plan':'')+'" style="left:'+(100*start/width)+'%;width:'+(100*length/width)+'%">'+label+'</span>';
+}
+function source() {
+  const lines = [
+    [105,'T t;'],[106,'{'],[107,'    LockGuard guard(_mutex);'],
+    [123,'    t = _taskq.front();'],[124,'    _taskq.pop();'],
+    [125,'}'],[126,'t();']
+  ];
+  if (inside) {
+    lines.pop();
+    lines.splice(-1,0,[126,'    t();']);
+  }
+  let active = [];
+  if (step===1) active=[107,123,124];
+  if (step===2) active=inside?[126]:[125,126];
+  if (step===3 || (step===4 && inside)) active=inside?[107]:[125,126];
+  if (step===5 && inside) active=[126];
+  if (step===6) active=[125];
+  el("lines").innerHTML=lines.map(([n,code])=>
+      '<div class="line '+(n===126?' call':'')+(active.includes(n)?' current':'')+'"><span class="n">'+n+'</span><span>'+code+'</span></div>').join("");
+  el("sourceNote").textContent=step===0?"按注释前源码简化，只看队列非空的路径。留意蓝色一行与右花括号的位置。":
+    (["","A 取走任务。","A 执行慢任务。","B 尝试加锁。",inside?"B 还在等锁。":"快任务已返回。",inside?"B 开始执行。":"两个任务都已返回。","B 释放队列锁。"][step])+
+    "第 125 行结束 guard 的作用域。";
+}
+function render() {
+  const slow = Number(el("slow").value);
+  const end = slow + fast;
+  const last = inside ? 6 : 5;
+  const t = [0,0,0,0,fast,slow,end][step];
+  const aRun = step>=2 && step<5;
+  const taken = step>=(inside?5:3);
+  const bRun = step===(inside?5:3);
+  const holdA = step===1 || (inside && aRun);
+  const waiting = inside && step>=3 && step<5;
+  const heldBy = holdA?"A":inside && bRun?"B":"";
+  el("inside").setAttribute("aria-pressed",inside);
+  el("outside").setAttribute("aria-pressed",!inside);
+  el("queue").innerHTML=(!step?'<span class="job one">慢 · '+slow+' 秒</span>':'')+
+    (!taken?'<span class="job two">快 · 2 秒</span>':'<span>队列已空</span>');
+  el("lock").textContent=heldBy?heldBy+" 持有队列锁":"队列锁空闲";
+  el("lockLabel").classList.toggle("held",Boolean(heldBy));
+  el("shackle").setAttribute("d",heldBy?"M8 10V7a5 5 0 0 1 10 0v3":"M6 10V7a5 5 0 0 1 10 0");
+  el("clock").textContent=t+" 秒";
+  el("stateA").textContent=step===0?"先取任务":step===1?"已取任务":step>=5?"已完成":"执行中";
+  el("stateB").textContent=waiting?"等待加锁":bRun?"执行中":taken?"已完成":"准备取任务";
+  document.documentElement.style.setProperty("--end",end);
+  el("ticks").innerHTML=Array.from({length:end+1},(_,v)=>'<span style="left:'+v*100/end+'%">'+v+'</span>').join("");
+  el("head").style.left=t*100/end+"%";
+  el("trackA").innerHTML=bar("one",0,slow,end,"慢任务 · "+slow+" 秒",step<2);
+  el("trackB").innerHTML=(step<3?'<span class="hint">何时能开始？</span>':"")+
+    (inside && step>=3?bar("wait",0,slow,end,"等锁 "+slow+" 秒",false):"")+
+    (taken?bar("two",inside?slow:0,fast,end,"快 2s",false):"");
+  el("legend").textContent=step<2?"虚线表示 A 预计运行的区间。两人都已就绪，取任务的用时忽略不计。":
+    "白线标记模拟时刻，色条画出任务从开始到预计结束的区间。"+(inside?"斜纹表示等待队列锁。":"");
+  source();
+  const messages=[
+    ["A 还没做完，B 能取走快任务吗？","选一个预测开始推演，也可以直接单步观察。"],
+    ["A 先拿锁，取出队首任务","A 把队首的慢任务复制到局部变量 t，再弹出队首。快任务仍在队列里。"],
+    ["A 开始执行慢任务",inside?"A 还没有走到第 125 行。现在 B 来取任务了。":"A 已经过了第 125 行。现在 B 来取任务了。"],
+    inside?["B 被挡在第 107 行","A 调用 t() 时仍持有锁。即使 B 只想取任务，也必须等 A 退出这段作用域。"]:
+      ["B 取到快任务，两项工作重叠","A 调用 t() 前，guard 已经析构并释放锁。B 随即拿到锁，取走快任务，解锁后执行。"],
+    inside?["2 秒后，快任务仍在队列中","B 还没能取任务。A 还要执行 "+(slow-fast)+" 秒，期间仍会占着队列锁。"]:
+      ["快任务先完成","A 还有 "+(slow-fast)+" 秒才结束。两个任务都离开了队列，但此时仍有工作没做完。"],
+    inside?["A 释放锁，B 终于取到任务","A 从 t() 返回并离开作用域。B 随即加锁、取走快任务，执行期间继续持有锁。"]:
+      ["两项都已完成，共 "+slow+" 秒","A 和 B 分别在各自的局部变量上调用任务。队列锁只覆盖了取任务的关键步骤。"],
+    ["两项都已完成，共 "+end+" 秒","B 执行完并释放锁。由于调用在锁内，两项任务只能依次执行。"]
+  ];
+  el("title").textContent=messages[step][0];
+  el("explain").textContent=messages[step][1];
+  el("choices").hidden=step>0;
+  for(const [id,value] of [["yes",true],["no",false]]) el(id).setAttribute("aria-pressed",prediction===value);
+  const feedback=el("outcome");
+  feedback.hidden=step===0 || prediction===null;
+  feedback.classList.toggle("miss",step>=3 && prediction===inside);
+  feedback.textContent=step<3?"你的预测："+(prediction?"能先取走":"要等 A 完成"):prediction!==inside?"预测正确":"再看第 125 行";
+  el("progress").max=last;
+  el("progress").value=step;
+  el("counter").textContent=step===0?"准备推演":"第 "+step+" / "+last+" 步";
+  el("prev").disabled=step===0;
+  el("next").textContent=step===last?"再试一次":"下一步";
+  el("end").textContent=step===last?"切换对照":"看对比";
+  el("comparison").hidden=step!==last;
+  el("shortTime").textContent=slow+" 秒";
+  el("longTime").textContent=end+" 秒";
+  el("shortBar").style.width=(100*slow/end)+"%";
+  el("takeaway").textContent="在这条调度路径里，锁外执行用时 max("+slow+", 2) = "+slow+" 秒，锁内执行用时 "+slow+" + 2 = "+end+" 秒。锁外执行让快任务提前 "+slow+" 秒完成，两项都结束的时刻提前了 2 秒。若任务本身也访问共享数据，还需单独设计同步。";
+}
+function go(to) {
+  step=to;
+  render();
+  if(!el("comparison").hidden) el("comparison").scrollIntoView({block:"nearest"});
+}
+function guess(answer) {
+  prediction=answer;
+  go(1);
+  el("next").focus({preventScroll:true});
+  el("next").scrollIntoView({block:"nearest"});
+}
+el("yes").onclick=()=>guess(true);
+el("no").onclick=()=>guess(false);
+el("prev").onclick=()=>go(Math.max(0,step-1));
+el("next").onclick=()=>{
+  if(step===(inside?6:5)){
+    prediction=null;go(0);
+    el("outside").scrollIntoView({block:"nearest"});
+  }
+  else go(step+1);
+};
+el("end").onclick=()=>{
+  if(step===(inside?6:5)) {
+    inside=!inside;
+    prediction=null;
+  }
+  go(inside?6:5);
+};
+el("reset").onclick=()=>{step=0;inside=false;prediction=null;el("slow").value="5";render();};
+el("outside").onclick=()=>selectMode(false);
+el("inside").onclick=()=>selectMode(true);
+el("slow").onchange=render;
+render();
+</script>
+</body>
+</html>
