@@ -1,0 +1,1571 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Linux 系统 3D 解剖课件</title>
+<style>
+:root{
+  --bg:#0b1519; --bg2:#0e1c22; --panel:#122730; --panel2:#16303a;
+  --line:#1f3d48; --txt:#d9e8ec; --muted:#84a7ae; --dim:#5b7d85;
+  --cyan:#3cc9de; --amber:#e8b45a; --green:#5ad48f; --purple:#b48cf2;
+  --red:#e57373; --blue:#6aa8f0;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--txt);
+  font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;}
+header{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:14px;
+  padding:10px 18px;background:linear-gradient(180deg,#0e2029,#0b1519);
+  border-bottom:1px solid var(--line);height:56px;}
+header .logo{display:flex;align-items:center;gap:10px;min-width:0}
+header .logo svg{flex:0 0 auto}
+header h1{font-size:16px;font-weight:700;letter-spacing:1px;white-space:nowrap}
+header h1 em{font-style:normal;color:var(--cyan)}
+header .sub{font-size:11px;color:var(--muted);white-space:nowrap}
+header .sp{flex:1}
+.hbtn{background:var(--panel);border:1px solid var(--line);color:var(--txt);
+  padding:6px 13px;border-radius:8px;font-size:12.5px;cursor:pointer;white-space:nowrap;
+  transition:.15s;}
+.hbtn:hover{border-color:var(--cyan);color:var(--cyan)}
+.hbtn.on{background:#0f3641;border-color:var(--cyan);color:var(--cyan)}
+#prog{font-size:12px;color:var(--muted);background:var(--panel);border:1px solid var(--line);
+  padding:6px 12px;border-radius:8px;white-space:nowrap}
+#prog b{color:var(--green)}
+#search{background:var(--panel);border:1px solid var(--line);color:var(--txt);
+  padding:6px 12px;border-radius:8px;font-size:12.5px;width:170px;outline:none;}
+#search:focus{border-color:var(--cyan)}
+#stage{position:relative;height:calc(100% - 56px);overflow:hidden;}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+#cv.drag{cursor:grabbing}
+#cv.pick{cursor:pointer}
+/* 左侧视角栏 */
+#rail{position:absolute;left:12px;top:12px;z-index:20;display:flex;flex-direction:column;gap:6px;}
+.vbtn{display:flex;align-items:center;gap:8px;background:rgba(14,28,34,.88);
+  border:1px solid var(--line);color:var(--muted);padding:7px 12px;border-radius:9px;
+  font-size:12.5px;cursor:pointer;transition:.15s;backdrop-filter:blur(4px);text-align:left;}
+.vbtn:hover{color:var(--txt);border-color:#2c5563}
+.vbtn.on{color:var(--cyan);border-color:var(--cyan);background:rgba(15,54,65,.92)}
+.vbtn .dot{width:7px;height:7px;border-radius:50%;flex:0 0 auto}
+/* 图例 */
+#legend{position:absolute;left:12px;bottom:12px;z-index:15;background:rgba(14,28,34,.85);
+  border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:11px;
+  color:var(--muted);line-height:1.9;backdrop-filter:blur(4px);}
+#legend i{display:inline-block;width:16px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+/* 底部动画栏 */
+#animbar{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:20;
+  display:flex;gap:8px;align-items:center;background:rgba(14,28,34,.9);
+  border:1px solid var(--line);border-radius:12px;padding:8px 12px;backdrop-filter:blur(6px);
+  max-width:82vw;flex-wrap:wrap;justify-content:center;}
+#animbar .lab{font-size:11px;color:var(--dim);margin-right:2px;white-space:nowrap}
+.abtn{background:var(--panel2);border:1px solid #2a4a56;color:var(--txt);padding:6px 12px;
+  border-radius:8px;font-size:12px;cursor:pointer;transition:.15s;white-space:nowrap;}
+.abtn:hover{border-color:var(--amber);color:var(--amber)}
+.abtn.playing{border-color:var(--amber);color:var(--amber);background:#3a2f18}
+/* 动画解说条 */
+#chip{position:absolute;left:50%;bottom:68px;transform:translateX(-50%);z-index:19;
+  background:rgba(18,39,48,.94);border:1px solid var(--amber);color:#f2dfb6;
+  padding:9px 18px;border-radius:10px;font-size:13px;max-width:70vw;text-align:center;
+  display:none;line-height:1.6;backdrop-filter:blur(4px);}
+/* 悬停提示 */
+#tip{position:absolute;z-index:25;pointer-events:none;background:rgba(11,21,25,.95);
+  border:1px solid var(--cyan);color:var(--txt);padding:4px 10px;border-radius:7px;
+  font-size:12px;display:none;white-space:nowrap;}
+/* 右侧详情抽屉 */
+#drawer{position:absolute;right:0;top:0;bottom:0;width:360px;max-width:92vw;z-index:26;
+  background:rgba(13,26,32,.97);border-left:1px solid var(--line);
+  transform:translateX(105%);transition:transform .28s ease;display:flex;flex-direction:column;
+  backdrop-filter:blur(8px);}
+#drawer.open{transform:translateX(0)}
+#drawer .dhead{padding:14px 18px 10px;border-bottom:1px solid var(--line);
+  display:flex;align-items:flex-start;gap:10px;}
+#drawer .dhead h2{font-size:16px;color:var(--cyan);flex:1;line-height:1.4}
+#drawer .tag{font-size:10.5px;color:var(--bg);background:var(--cyan);border-radius:5px;
+  padding:2px 7px;margin-top:3px;white-space:nowrap;font-weight:700}
+#dclose{background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer;line-height:1;}
+#dclose:hover{color:var(--red)}
+#dbody{flex:1;overflow-y:auto;padding:14px 18px 20px;font-size:13px;line-height:1.75;}
+#dbody::-webkit-scrollbar{width:8px}
+#dbody::-webkit-scrollbar-thumb{background:#24444f;border-radius:4px}
+#dbody .ess{background:var(--panel);border-left:3px solid var(--cyan);padding:9px 12px;
+  border-radius:0 8px 8px 0;margin-bottom:12px;color:#eaf4f6;}
+#dbody h3{font-size:12px;color:var(--amber);margin:13px 0 6px;letter-spacing:1px;}
+#dbody ul{padding-left:18px;color:#c3d8dd}
+#dbody li{margin-bottom:4px}
+#dbody code{background:#0a1418;border:1px solid var(--line);border-radius:4px;
+  padding:1px 6px;font-family:Consolas,monospace;font-size:12px;color:#9fd8e4;}
+#dbody pre{background:#0a1418;border:1px solid var(--line);border-radius:8px;
+  padding:10px 12px;overflow-x:auto;margin:6px 0;font-family:Consolas,monospace;
+  font-size:12px;line-height:1.6;color:#bfe3ec;}
+#dbody .exam{background:#2b2416;border:1px solid #4a3d1f;border-radius:8px;
+  padding:8px 12px;color:#ecd9a8;font-size:12.5px;margin-top:6px;}
+#dbody .rel{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px}
+#dbody .rel button{background:var(--panel);border:1px solid var(--line);color:var(--muted);
+  border-radius:6px;padding:3px 9px;font-size:11.5px;cursor:pointer;}
+#dbody .rel button:hover{color:var(--cyan);border-color:var(--cyan)}
+#dbody .note{color:var(--dim);font-size:11.5px;margin-top:10px}
+/* 导览框 */
+#tour{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:24;width:560px;
+  max-width:90vw;background:rgba(13,26,32,.96);border:1px solid var(--purple);
+  border-radius:12px;padding:12px 16px;display:none;backdrop-filter:blur(6px);}
+#tour .thead{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+#tour .thead b{color:var(--purple);font-size:13px;flex:1}
+#tour .thead span{font-size:11px;color:var(--dim)}
+#tour p{font-size:13px;line-height:1.7;color:#dbe9ed}
+#tour .tctl{display:flex;gap:8px;margin-top:9px;justify-content:flex-end}
+#tour .tctl button{background:var(--panel2);border:1px solid #2a4a56;color:var(--txt);
+  padding:5px 14px;border-radius:7px;font-size:12px;cursor:pointer;}
+#tour .tctl button:hover{border-color:var(--purple);color:var(--purple)}
+#tour .tctl .exit{color:var(--dim)}
+/* 帮助弹窗 */
+#help{position:absolute;inset:0;z-index:40;background:rgba(5,10,12,.7);display:none;
+  align-items:center;justify-content:center;backdrop-filter:blur(3px);}
+#help .card{width:520px;max-width:92vw;max-height:84vh;overflow-y:auto;background:var(--bg2);
+  border:1px solid var(--line);border-radius:14px;padding:22px 26px;}
+#help h2{font-size:16px;color:var(--cyan);margin-bottom:12px}
+#help table{width:100%;border-collapse:collapse;font-size:12.5px;margin-bottom:12px}
+#help td{padding:6px 8px;border-bottom:1px solid var(--line);color:#c3d8dd}
+#help td:first-child{color:var(--amber);white-space:nowrap;width:130px}
+#help .hrow{display:flex;gap:10px;justify-content:flex-end;margin-top:8px}
+#help button{background:var(--panel);border:1px solid var(--line);color:var(--txt);
+  padding:6px 16px;border-radius:8px;font-size:12.5px;cursor:pointer;}
+#help button:hover{border-color:var(--cyan);color:var(--cyan)}
+#help .warn{color:var(--red)}
+@media (max-width:900px){
+  header .sub{display:none}
+  #search{width:110px}
+  #rail{flex-direction:row;flex-wrap:wrap;right:12px;max-width:calc(100vw - 24px)}
+  .vbtn{padding:5px 9px;font-size:11.5px}
+  #legend{display:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+      <path d="M12 2L21 7v10l-9 5-9-5V7l9-5z" stroke="#3cc9de" stroke-width="1.6" fill="rgba(60,201,222,.08)"/>
+      <path d="M12 2v10m0 0l9-5m-9 5L3 7m9 5v10" stroke="#3cc9de" stroke-width="1.1" opacity=".65"/>
+    </svg>
+    <div>
+      <h1>Linux 系统 <em>3D 解剖</em>课件</h1>
+      <div class="sub">进程 · 内存 · 文件系统 · IPC · 线程 —— 单画布立体演示</div>
+    </div>
+  </div>
+  <div class="sp"></div>
+  <span id="prog"><span>已探索 <b id="progn">0</b> / <span id="progt">0</span></span></span>
+  <input id="search" list="parts" placeholder="搜索部件，如 inode…" autocomplete="off">
+  <datalist id="parts"></datalist>
+  <button class="hbtn" id="btour">▶ 一生导览</button>
+  <button class="hbtn" id="breset">⟲ 重置视角</button>
+  <button class="hbtn" id="bhelp">?</button>
+</header>
+<div id="stage">
+  <canvas id="cv"></canvas>
+  <div id="rail"></div>
+  <div id="legend">
+    <div><i style="background:#3cc9de"></i><span>内存引用（mm / 页表）</span></div>
+    <div><i style="background:#e8b45a"></i><span>文件引用（fd → inode）</span></div>
+    <div><i style="background:#5ad48f"></i><span>线程共享</span></div>
+    <div><i style="background:#b48cf2"></i><span>进程间通信</span></div>
+    <div><i style="background:#e57373"></i><span>调度 / 信号</span></div>
+  </div>
+  <div id="chip"></div>
+  <div id="animbar"></div>
+  <div id="tip"></div>
+  <div id="tour">
+    <div class="thead"><b id="ttitle"></b><span id="tstep"></span></div>
+    <p id="ttext"></p>
+    <div class="tctl">
+      <button class="exit" id="texit">退出导览</button>
+      <button id="tprev">上一站</button>
+      <button id="tnext">下一站 →</button>
+    </div>
+  </div>
+  <div id="drawer">
+    <div class="dhead"><h2 id="dtitle"></h2><span class="tag" id="dtag"></span><button id="dclose">×</button></div>
+    <div id="dbody"></div>
+  </div>
+  <div id="help">
+    <div class="card">
+      <h2>操作说明</h2>
+      <table>
+        <tr><td><span>左键拖拽</span></td><td><span>旋转整个 3D 世界</span></td></tr>
+        <tr><td><span>滚轮 / 双指捏合</span></td><td><span>缩放（拉近看细节，拉远看全局）</span></td></tr>
+        <tr><td><span>右键 / Shift+拖拽</span></td><td><span>平移视角</span></td></tr>
+        <tr><td><span>单击部件</span></td><td><span>打开右侧详解卡（本质 / 结构 / API / 易考点）</span></td></tr>
+        <tr><td><span>双击部件</span></td><td><span>相机飞到该部件特写</span></td></tr>
+        <tr><td><span>左侧视角栏</span></td><td><span>一键切换到 进程 / 内存 / 页表 / 文件系统 等视角</span></td></tr>
+        <tr><td><span>底部动画按钮</span></td><td><span>演示 fork、管道数据流、地址翻译、线程创建等机制</span></td></tr>
+        <tr><td><span>▶ 一生导览</span></td><td><span>沿“一个程序的一生”自动巡游 10 站讲解</span></td></tr>
+        <tr><td><span>Esc</span></td><td><span>关闭详情 / 退出导览</span></td></tr>
+      </table>
+      <p style="font-size:12px;color:var(--muted);line-height:1.7">
+        内容以《Linux系统复习导图》与课件为准，采用课程中的经典 32 位模型（3G/1G 划分、10-10-12 分页、O(1) 调度队列）；与现代 64 位内核的差异在详解卡中注明。探索进度自动保存在本机浏览器中。
+      </p>
+      <div class="hrow">
+        <button id="bwipe" class="warn">清空探索进度</button>
+        <button id="hclose">开始探索</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+"use strict";
+/* ============================================================
+ * Linux 系统 3D 解剖课件 —— 纯原生单文件，零外部依赖
+ * 自写轻量 3D 引擎：Canvas2D + 透视投影 + 画家算法深度排序
+ * ============================================================ */
+
+/* ---------- 基础工具 ---------- */
+const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
+const lerp=(a,b,t)=>a+(b-a)*t;
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const V=(x,y,z)=>({x,y,z});
+const add=(a,b)=>V(a.x+b.x,a.y+b.y,a.z+b.z);
+const sub=(a,b)=>V(a.x-b.x,a.y-b.y,a.z-b.z);
+const mul=(a,k)=>V(a.x*k,a.y*k,a.z*k);
+const dot=(a,b)=>a.x*b.x+a.y*b.y+a.z*b.z;
+const cross=(a,b)=>V(a.y*b.z-a.z*b.y,a.z*b.x-a.x*b.z,a.x*b.y-a.y*b.x);
+const len=a=>Math.sqrt(dot(a,a));
+const norm=a=>{const l=len(a)||1;return mul(a,1/l);};
+const mix=(a,b,t)=>V(lerp(a.x,b.x,t),lerp(a.y,b.y,t),lerp(a.z,b.z,t));
+function hexRGB(h){return [parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];}
+function shade(h,k,alpha){const c=hexRGB(h);return `rgba(${clamp(c[0]*k,0,255)|0},${clamp(c[1]*k,0,255)|0},${clamp(c[2]*k,0,255)|0},${alpha})`;}
+function rgba(h,a){const c=hexRGB(h);return `rgba(${c[0]},${c[1]},${c[2]},${a})`;}
+
+/* ---------- 画布与相机 ---------- */
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+let W=0,H=0,DPR=1;
+function resize(){
+  DPR=Math.min(window.devicePixelRatio||1,2);
+  const r=cv.parentElement.getBoundingClientRect();
+  W=r.width;H=r.height;
+  cv.width=W*DPR;cv.height=H*DPR;
+}
+window.addEventListener('resize',resize);resize();
+
+const cam={tx:2,ty:8,tz:0,yaw:0,pitch:-0.36,dist:82};
+let camTween=null;
+function flyTo(p,dur=1100){
+  camTween={t0:performance.now(),dur,from:{...cam},to:{...cam,...p}};
+}
+function tickCam(now){
+  if(!camTween)return;
+  let t=clamp((now-camTween.t0)/camTween.dur,0,1);
+  const e=ease(t),f=camTween.from,o=camTween.to;
+  cam.tx=lerp(f.tx,o.tx,e);cam.ty=lerp(f.ty,o.ty,e);cam.tz=lerp(f.tz,o.tz,e);
+  cam.yaw=lerp(f.yaw,o.yaw,e);cam.pitch=lerp(f.pitch,o.pitch,e);cam.dist=lerp(f.dist,o.dist,e);
+  if(t>=1)camTween=null;
+}
+let cy_,sy_,cp_,sp_,persp_;
+function camPrep(){
+  cy_=Math.cos(cam.yaw);sy_=Math.sin(cam.yaw);
+  cp_=Math.cos(cam.pitch);sp_=Math.sin(cam.pitch);
+  persp_=Math.min(W,H)*1.15;
+}
+function camPos(){
+  return V(cam.tx-cam.dist*cp_*sy_,cam.ty-cam.dist*sp_,cam.tz-cam.dist*cp_*cy_);
+}
+/* 世界坐标 -> 屏幕。返回 {x,y,s,z} 或 null（相机背后） */
+function proj(p){
+  const x=p.x-cam.tx,y=p.y-cam.ty,z=p.z-cam.tz;
+  const x1=x*cy_-z*sy_, z1=x*sy_+z*cy_;
+  const y2=y*cp_-z1*sp_, z2=y*sp_+z1*cp_;
+  const d=z2+cam.dist;
+  if(d<0.6)return null;
+  const s=persp_/d;
+  return {x:W/2+x1*s,y:H/2-y2*s,s,z:d};
+}
+/* 深度雾化 */
+function fog(z){return clamp(1-(z-55)/95,0.12,1);}
+
+/* ---------- 渲染图元 ---------- */
+let ITEMS=[],PICKS=[];
+function push(z,fn){ITEMS.push({z,fn});}
+function pick(id,poly,z){PICKS.push({id,poly,z});}
+function hull(pts){
+  const p=pts.slice().sort((a,b)=>a.x-b.x||a.y-b.y);
+  const cr=(o,a,b)=>(a.x-o.x)*(b.y-o.y)-(a.y-o.y)*(b.x-o.x);
+  const lo=[],up=[];
+  for(const q of p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q);}
+  for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q);}
+  lo.pop();up.pop();return lo.concat(up);
+}
+function inPoly(poly,x,y){
+  let ins=false;
+  for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+    const a=poly[i],b=poly[j];
+    if((a.y>y)!==(b.y>y)&&x<(b.x-a.x)*(y-a.y)/(b.y-a.y)+a.x)ins=!ins;
+  }
+  return ins;
+}
+const LIGHT=norm(V(-0.45,0.8,-0.5));
+
+/* 立方体：中心 c，尺寸 (w,h,d) */
+function box(id,c,w,h,d,color,o={}){
+  const alpha=(o.alpha??1)*zoneAlpha(o.zone);
+  if(alpha<=0.02)return;
+  const hw=w/2,hh=h/2,hd=d/2;
+  const vs=[
+    V(c.x-hw,c.y-hh,c.z-hd),V(c.x+hw,c.y-hh,c.z-hd),V(c.x+hw,c.y+hh,c.z-hd),V(c.x-hw,c.y+hh,c.z-hd),
+    V(c.x-hw,c.y-hh,c.z+hd),V(c.x+hw,c.y-hh,c.z+hd),V(c.x+hw,c.y+hh,c.z+hd),V(c.x-hw,c.y+hh,c.z+hd)
+  ];
+  const ps=vs.map(proj);
+  if(ps.some(p=>!p))return;
+  const faces=[
+    [0,1,2,3,V(0,0,-1)],[5,4,7,6,V(0,0,1)],
+    [4,0,3,7,V(-1,0,0)],[1,5,6,2,V(1,0,0)],
+    [3,2,6,7,V(0,1,0)],[4,5,1,0,V(0,-1,0)]
+  ];
+  const cp=camPos();
+  const glow=S.glow[id]||0;
+  const sel=(selected===id||hovered===id);
+  for(const [a,b,c2,d2,n] of faces){
+    const fc=mul(add(add(vs[a],vs[b]),add(vs[c2],vs[d2])),0.25);
+    if(dot(n,sub(cp,fc))<=0)continue;
+    const z=(ps[a].z+ps[b].z+ps[c2].z+ps[d2].z)/4;
+    const k=0.55+0.5*Math.max(0,dot(n,LIGHT));
+    const fa=alpha*fog(z);
+    push(z,()=>{
+      ctx.beginPath();
+      ctx.moveTo(ps[a].x,ps[a].y);ctx.lineTo(ps[b].x,ps[b].y);
+      ctx.lineTo(ps[c2].x,ps[c2].y);ctx.lineTo(ps[d2].x,ps[d2].y);ctx.closePath();
+      ctx.fillStyle=shade(color,k,fa*(o.fillAlpha??0.92));
+      ctx.fill();
+      ctx.strokeStyle=(sel||glow>0)?rgba(o.glowColor||'#3cc9de',fa*clamp(0.55+glow,0,1)):shade(color,1.35,fa*0.55);
+      ctx.lineWidth=(sel||glow>0)?1.6:1;
+      ctx.stroke();
+    });
+  }
+  if(id)pick(id,hull(ps.map(p=>({x:p.x,y:p.y}))),(ps[0].z+ps[6].z)/2);
+}
+
+/* 3D 面板：O 左上角，u 宽度方向向量，v 高度方向向量；本地像素 lw×lh */
+function panel(def){
+  const {id,O,u,v,lw,lh}=def;
+  const alpha=(def.alpha??1)*zoneAlpha(def.zone);
+  if(alpha<=0.02)return;
+  const p00=proj(O),p10=proj(add(O,u)),p01=proj(add(O,v)),p11=proj(add(O,add(u,v)));
+  if(!p00||!p10||!p01||!p11)return;
+  const n=norm(cross(u,v));
+  const center=add(O,mul(add(u,v),0.5));
+  const facing=dot(n,sub(camPos(),center))>0;
+  const z=(p00.z+p11.z)/2;
+  const fa=alpha*fog(z);
+  const a=(p10.x-p00.x)/lw,b=(p10.y-p00.y)/lw,
+        c=(p01.x-p00.x)/lh,d=(p01.y-p00.y)/lh;
+  const glow=S.glow[id]||0;
+  const sel=(selected===id||hovered===id);
+  push(z,()=>{
+    ctx.save();
+    ctx.setTransform(DPR*a,DPR*b,DPR*c,DPR*d,DPR*p00.x,DPR*p00.y);
+    if(facing){
+      def.draw(ctx,fa,sel||glow>0);
+    }else{
+      ctx.fillStyle=rgba('#0e1c22',fa*0.9);
+      ctx.fillRect(0,0,lw,lh);
+      ctx.strokeStyle=rgba('#1f3d48',fa);ctx.strokeRect(0,0,lw,lh);
+    }
+    ctx.restore();
+  });
+  if(!facing)return;
+  /* 行级拾取 */
+  const rows=def.rows||[];
+  for(const r of rows){
+    const q=[
+      {x:p00.x+a*r.x+c*r.y,       y:p00.y+b*r.x+d*r.y},
+      {x:p00.x+a*(r.x+r.w)+c*r.y,y:p00.y+b*(r.x+r.w)+d*r.y},
+      {x:p00.x+a*(r.x+r.w)+c*(r.y+r.h),y:p00.y+b*(r.x+r.w)+d*(r.y+r.h)},
+      {x:p00.x+a*r.x+c*(r.y+r.h),y:p00.y+b*r.x+d*(r.y+r.h)}
+    ];
+    pick(r.id,q,z-0.01);
+  }
+  pick(id,[{x:p00.x,y:p00.y},{x:p10.x,y:p10.y},{x:p11.x,y:p11.y},{x:p01.x,y:p01.y}],z);
+}
+
+/* 卡片绘制助手：标题 + 行 */
+function cardDraw(title,rows,accent){
+  return function(g,fa,hot){
+    const lw=this.lw,lh=this.lh;
+    g.fillStyle=rgba('#10222a',fa*0.96);
+    g.fillRect(0,0,lw,lh);
+    g.strokeStyle=hot?rgba(accent,fa):rgba('#2a4a56',fa);
+    g.lineWidth=hot?3:1.5;
+    g.strokeRect(1,1,lw-2,lh-2);
+    g.fillStyle=rgba(accent,fa*0.16);
+    g.fillRect(0,0,lw,34);
+    g.fillStyle=rgba(accent,fa);
+    g.font='bold 15px "Microsoft YaHei",sans-serif';
+    g.fillText(title,12,23);
+    let y=34;
+    const rh=(lh-34)/rows.length;
+    g.font='12.5px "Microsoft YaHei",sans-serif';
+    for(const r of rows){
+      g.strokeStyle=rgba('#1f3d48',fa*0.8);
+      g.lineWidth=1;
+      g.beginPath();g.moveTo(0,y);g.lineTo(lw,y);g.stroke();
+      g.fillStyle=rgba('#d9e8ec',fa);
+      g.font='bold 12.5px Consolas,"Microsoft YaHei",monospace';
+      g.fillText(r.label,12,y+rh*0.42);
+      if(r.sub){
+        g.fillStyle=rgba('#84a7ae',fa);
+        g.font='11px "Microsoft YaHei",sans-serif';
+        g.fillText(r.sub,12,y+rh*0.82);
+      }
+      y+=rh;
+    }
+  };
+}
+/* 生成标准行式面板定义 */
+function cardPanel(id,zone,O,w,h,lw,lh,title,rows,accent){
+  const def={id,zone,O,u:V(w,0,0),v:V(0,-h,0),lw,lh,rows:[],accent};
+  const rh=(lh-34)/rows.length;
+  def.rows=rows.map((r,i)=>({id:r.id,x:2,y:34+i*rh+1,w:lw-4,h:rh-2}));
+  def.draw=cardDraw(title,rows,accent).bind(def);
+  return def;
+}
+
+/* 3D 线段 / 箭头 / 流动粒子 */
+function line3(a,b,o={}){
+  const pa=proj(a),pb=proj(b);
+  if(!pa||!pb)return;
+  const alpha=(o.alpha??1)*zoneAlpha(o.zone);
+  if(alpha<=0.02)return;
+  const z=(pa.z+pb.z)/2,fa=alpha*fog(z);
+  const hot=o.hot||(hovered&&o.from&&(o.from===hovered||o.to===hovered))||
+            (selected&&o.from&&(o.from===selected||o.to===selected));
+  push(z,()=>{
+    ctx.beginPath();ctx.moveTo(pa.x,pa.y);ctx.lineTo(pb.x,pb.y);
+    ctx.strokeStyle=rgba(o.color||'#3cc9de',fa*(hot?0.95:0.4));
+    ctx.lineWidth=(hot?2.4:1.3)*clamp((pa.s+pb.s)/2*0.028,0.5,2);
+    if(o.dash)ctx.setLineDash([6,5]);
+    ctx.stroke();ctx.setLineDash([]);
+    if(o.arrow){
+      const ang=Math.atan2(pb.y-pa.y,pb.x-pa.x),sz=6*clamp(pb.s*0.02,0.6,1.8);
+      ctx.beginPath();
+      ctx.moveTo(pb.x,pb.y);
+      ctx.lineTo(pb.x-sz*Math.cos(ang-0.42),pb.y-sz*Math.sin(ang-0.42));
+      ctx.lineTo(pb.x-sz*Math.cos(ang+0.42),pb.y-sz*Math.sin(ang+0.42));
+      ctx.closePath();
+      ctx.fillStyle=rgba(o.color||'#3cc9de',fa*(hot?1:0.6));
+      ctx.fill();
+    }
+  });
+}
+function flowDots(pts,color,t,count,alpha){
+  /* pts: 世界坐标折线；t: 0~1 循环相位 */
+  let total=0;const segs=[];
+  for(let i=0;i<pts.length-1;i++){const l=len(sub(pts[i+1],pts[i]));segs.push(l);total+=l;}
+  for(let k=0;k<count;k++){
+    let ph=((t+k/count)%1)*total,acc=0,pos=null;
+    for(let i=0;i<segs.length;i++){
+      if(ph<=acc+segs[i]){pos=mix(pts[i],pts[i+1],(ph-acc)/segs[i]);break;}
+      acc+=segs[i];
+    }
+    if(!pos)continue;
+    const p=proj(pos);if(!p)continue;
+    const r=clamp(p.s*0.055,2,7);
+    push(p.z-0.05,()=>{
+      ctx.beginPath();ctx.arc(p.x,p.y,r,0,7);
+      ctx.fillStyle=rgba(color,alpha*fog(p.z));
+      ctx.shadowColor=color;ctx.shadowBlur=8;
+      ctx.fill();ctx.shadowBlur=0;
+    });
+  }
+}
+/* 广告牌文字标签 */
+function label(p,text,o={}){
+  const q=proj(p);if(!q)return;
+  const alpha=(o.alpha??1)*zoneAlpha(o.zone);
+  if(alpha<=0.02)return;
+  const size=(o.size??13)*clamp(q.s*0.028,0.45,1.6);
+  if(size<7&&!o.important)return;
+  const fa=alpha*fog(q.z)*(o.dim?0.6:1);
+  push(q.z-0.02,()=>{
+    ctx.font=`${o.bold?'bold ':''}${size}px "Microsoft YaHei",sans-serif`;
+    const w=ctx.measureText(text).width;
+    const x=q.x-w/2,y=q.y;
+    if(o.bg){
+      ctx.fillStyle=rgba('#0b1519',fa*0.85);
+      ctx.fillRect(x-5,y-size,w+10,size+7);
+      ctx.strokeStyle=rgba(o.color||'#84a7ae',fa*0.5);
+      ctx.strokeRect(x-5,y-size,w+10,size+7);
+    }
+    ctx.fillStyle=rgba(o.color||'#84a7ae',fa);
+    ctx.fillText(text,x,y);
+    if(o.id){
+      pick(o.id,[{x:x-5,y:y-size},{x:x+w+5,y:y-size},{x:x+w+5,y:y+7},{x:x-5,y:y+7}],q.z-0.03);
+    }
+  });
+}
+
+/* ---------- 动态状态（动画驱动） ---------- */
+const S={
+  heapTop:7.2, childAlpha:0, lwpAlpha:1, tstackAlpha:1,
+  fd1Disk:false, flows:[], glow:{}, chip:'',
+  pgdHi:-1, ptHi:-1, frameHi:-1, pendingBit:0,
+  schedSwap:0, pipeFill:0.35, elfLoad:0, cowMarks:0
+};
+function resetS(){
+  S.heapTop=7.2;S.childAlpha=0;S.lwpAlpha=1;S.tstackAlpha=1;
+  S.fd1Disk=false;S.flows=[];S.glow={};S.chip='';
+  S.pgdHi=-1;S.ptHi=-1;S.frameHi=-1;S.pendingBit=0;
+  S.schedSwap=0;S.pipeFill=0.35;S.elfLoad=0;S.cowMarks=0;
+}
+
+/* ---------- 视角 / 分区聚焦 ---------- */
+let view='overview',hovered=null,selected=null;
+const VIEWS={
+  overview:{name:'总览',   zones:null,                    cam:{tx:2,ty:8,tz:0,yaw:0,pitch:-0.36,dist:82}},
+  proc:    {name:'进程 PCB',zones:['proc'],               cam:{tx:0,ty:8,tz:2,yaw:0,pitch:-0.12,dist:25}},
+  mem:     {name:'地址空间',zones:['mem'],                cam:{tx:21,ty:10.5,tz:3,yaw:-0.12,pitch:-0.14,dist:28}},
+  paging:  {name:'页表翻译',zones:['mem','paging'],       cam:{tx:42,ty:8,tz:9,yaw:-0.28,pitch:-0.2,dist:27}},
+  fs:      {name:'文件系统',zones:['fs'],                 cam:{tx:-32,ty:7,tz:2,yaw:0.12,pitch:-0.22,dist:34}},
+  io:      {name:'文件 IO', zones:['fs','proc'],          cam:{tx:-16,ty:8,tz:0,yaw:0.08,pitch:-0.1,dist:19}},
+  thread:  {name:'线程',    zones:['thread','mem','proc'],cam:{tx:9,ty:8,tz:-6,yaw:-0.18,pitch:-0.14,dist:21}},
+  ipc:     {name:'进程间通信',zones:['ipc','paging'],     cam:{tx:-2,ty:7,tz:-14,yaw:0.08,pitch:-0.24,dist:27}},
+  sched:   {name:'CPU 调度',zones:['sched','proc'],       cam:{tx:-27,ty:6,tz:12,yaw:0.32,pitch:-0.22,dist:27}},
+  signal:  {name:'信号',    zones:['proc'],               cam:{tx:-4,ty:11,tz:-3,yaw:0.12,pitch:-0.1,dist:21}},
+  elf:     {name:'ELF 加载',zones:['elf','mem'],          cam:{tx:11,ty:6,tz:11,yaw:-0.2,pitch:-0.2,dist:21}}
+};
+function zoneAlpha(z){
+  if(!z)return 1;
+  const zs=VIEWS[view].zones;
+  if(!zs)return 1;
+  return zs.includes(z)?1:0.16;
+}
+function setView(v,fly=true){
+  view=v;
+  document.querySelectorAll('.vbtn').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  buildAnimBar();
+  if(fly)flyTo(VIEWS[v].cam);
+  stopAnim();
+}
+
+/* ---------- 世界构建与动画（后续注入） ---------- */
+/* ---------- 部件详解数据（对照复习导图与课件） ---------- */
+const F=v=>({...VIEWS[v].cam});
+const PARTS={
+/* ===== 进程 ===== */
+pcb:{title:'task_struct · 进程A（PCB）',tag:'进程',zone:'proc',focus:F('proc'),
+ essence:'进程 = 内核数据结构 task_struct（PCB）+ 代码和数据。Linux 对进程的管理，本质是对 PCB 的管理：创建、调度、销毁都是围绕这个结构体进行的。',
+ points:['每个进程有且仅有一个 task_struct，所有 PCB 以双向链表组织，操作系统通过它感知进程的一切','pcb 中 mm 指向内存管理信息，files 指向打开文件表 —— 进程两大资源都靠指针“挂”在 PCB 上','getpid() 返回的就是 PCB 里的 pid；ps/top 看到的每一行都对应一个 PCB','僵尸进程：子进程退出后 PCB 保留（保存退出码），等父进程 wait 回收；孤儿进程被 1 号进程收养'],
+ api:'getpid() / fork() / wait() / waitpid()',
+ exam:'进程=PCB+代码数据；僵尸进程保留 PCB 等回收，孤儿进程由 1 号进程收养；僵尸不回收会内存泄漏。',
+ related:['pcb_mm','pcb_files','runqueue','pcb_child','mode']},
+pcb_pid:{title:'pid / tgid',tag:'成员',focus:F('proc'),
+ essence:'pid 是内核眼中执行流的唯一编号；tgid 是线程组 id —— 用户态 getpid() 拿到的其实是 tgid（主线程的 pid）。',
+ points:['单进程时 pid == tgid；多线程时每个线程有自己的 pid（LWP），但 tgid 相同','pid_max 上限可通过 cat /proc/sys/kernel/pid_max 查看','ps -aL 中 LWP 列就是线程的 pid'],
+ related:['lwp1','pcb']},
+pcb_state:{title:'state · 进程状态',tag:'成员',focus:F('proc'),
+ essence:'state 记录进程当前状态：TASK_RUNNING（运行/就绪）、可中断睡眠 S、不可中断睡眠 D、停止 T、退出 X、僵尸 Z。',
+ points:['R 不代表正在占 CPU，就绪排队也是 R','D 状态（磁盘睡眠）连 kill -9 都杀不掉，通常在等 IO','S 睡眠可被信号唤醒；僵尸 Z 是退出后等父进程回收的过渡态'],
+ exam:'D 状态不可被信号打断；R=运行+就绪；僵尸 Z 已死但 PCB 未回收。',
+ related:['pcb','runqueue']},
+pcb_prio:{title:'prio / nice · 优先级',tag:'成员',focus:F('sched'),
+ essence:'PRI 越小优先级越高。普通进程 PRI = 80 + nice（课件口径 100~139，默认 120），nice 取值 -20~19；实时优先级 0~99。',
+ points:['nice 是“谦让度”：越负越不谦让，优先级越高','top 中 PR = PRI，NI = nice；renice 可调整','优先级决定时间片长短与排队位置，配合 runqueue 的 queue[140] 使用'],
+ exam:'nice 范围 -20~19，对应 PRI 100~139；普通用户只能调大 nice（降低优先级）。',
+ related:['runqueue','pcb']},
+pcb_mm:{title:'mm_struct *mm / *active_mm',tag:'成员',focus:F('mem'),
+ essence:'PCB 用 mm 指针指向进程的内存描述符 mm_struct —— 这就是“进程拥有地址空间”的实现方式：一个指针而已。',
+ points:['mm 为 NULL 的是内核线程：没有自己的用户地址空间，借用上一个进程的 active_mm','fork 时子进程复制一份 mm_struct，但页表指向相同物理页（写时拷贝）','线程共享同一个 mm —— 这就是线程共享地址空间的本质'],
+ related:['mm','pcb_child','lwp1']},
+pcb_files:{title:'files_struct *files',tag:'成员',focus:F('io'),
+ essence:'files 指针指向打开文件表 files_struct，里面的 fd_array[] 就是文件描述符表 —— 进程与文件系统之间的桥。',
+ points:['fd 本质是 fd_array 的下标，从最小可用位置分配','fork 后父子共享 file 结构体（文件偏移量也共享）','“一切皆文件”：设备、管道、socket 都通过这张表统一访问'],
+ related:['files','fd1','file_disk']},
+pcb_signal:{title:'信号三件套：pending / blocked / sighand',tag:'成员',focus:F('signal'),
+ essence:'PCB 里保存信号的完整状态：pending 位图（收到了哪些）、blocked 位图（屏蔽哪些）、sighand 处理函数表（怎么处理）。',
+ points:['信号产生 = 把 pending 对应 bit 置 1（写位图，不是立刻执行）','递送时机：进程从内核态返回用户态前检查 pending & ~blocked','处理方式三种：SIG_DFL 默认、SIG_IGN 忽略、自定义捕捉；9)SIGKILL 和 19)SIGSTOP 不可捕捉/屏蔽/忽略'],
+ api:'signal() / sigaction() / kill() / sigprocmask()',
+ exam:'产生≠递送≠处理；pending 是位图；SIGCHLD 设为 SIG_IGN 可自动回收子进程避免僵尸。',
+ related:['sigsrc','mode','pcb']},
+pcb_parent:{title:'parent / children · 亲缘链表',tag:'成员',focus:F('proc'),
+ essence:'real_parent 指向父进程，children/sibling 链表串起父子兄弟关系 —— fork 的家谱就存在这里。',
+ points:['所有进程构成一棵树，根是 1 号进程（systemd/init）','父进程先退出，子进程变孤儿，被 1 号进程收养','wait/waitpid 沿 children 找退出子进程读取退出码'],
+ related:['pcb_child','pcb']},
+pcb_thread:{title:'thread · 硬件上下文',tag:'成员',focus:F('thread'),
+ essence:'thread_struct 保存进程被切走时的 CPU 寄存器现场（eip/esp 等）—— 进程切换 = 换页表(cr3) + 保存/恢复这份上下文。',
+ points:['切换时把当前寄存器存入自己的 thread，再从新进程的 thread 恢复','eip 恢复到哪，进程就从哪继续跑 —— “进程恢复执行”的原理','线程也有独立上下文，所以线程切换同样要保存恢复寄存器'],
+ related:['cpu','lwp1']},
+pcb_stack:{title:'内核栈 / current 宏',tag:'成员',focus:F('proc'),
+ essence:'每个进程有自己的内核栈（课件模型 8KB）。内核态运行时用 esp & ~(8192-1) 就能定位栈底的 thread_info，从而拿到 current（当前进程 PCB）。',
+ points:['用户态用用户栈，陷入内核后切换到该进程的内核栈','current 是内核里高频出现的“当前进程”指针，就是这样算出来的'],
+ note:'现代内核 thread_info 布局有调整，课程用经典 8KB 模型讲解。',
+ related:['mode','pcb']},
+mode:{title:'内核态 ⇄ 用户态（ring0 / ring3）',tag:'机制',focus:F('proc'),
+ essence:'CPU 有 4 个特权级，Linux 只用 ring0（内核态，可执行一切指令）和 ring3（用户态，只能普通运算）。系统调用/中断/异常是用户态“陷入”内核的三扇门。',
+ points:['内核态与用户态共用同一套页表映射（3G~4G 内核空间每个进程页表里都有），切换不换地址空间','read() 等系统调用通过软中断（int 0x80 / sysenter）抬升特权级','信号处理、调度都发生在“内核态返回用户态”的检查点上'],
+ exam:'访管指令/软中断完成 ring3→ring0；页表不换，只换特权级与栈。',
+ related:['pcb_signal','pcb_stack','seg_kernel']},
+pcb_b:{title:'进程B（PCB）',tag:'进程',focus:F('ipc'),
+ essence:'另一个独立进程：自己的 task_struct、自己的 mm_struct、自己的页表 —— 与进程A默认完全隔离，这正是需要 IPC 的原因。',
+ points:['进程间地址空间独立：A 的全局变量 B 看不见','管道、共享内存等 IPC 本质都是让两个进程触达同一块内核资源','本画布中 B 与 A 演示管道通信和共享内存映射'],
+ related:['pipe','shm','pgd_b']},
+pcb_child:{title:'fork 出的子进程',tag:'进程',focus:F('proc'),
+ essence:'fork() 复制父进程 PCB 得到子进程：返回值父子不同（父得子 pid，子得 0），代码共享、数据写时拷贝。',
+ points:['子进程继承父进程的 fd 表、环境变量、当前工作目录','写时拷贝 COW：fork 后页表都标只读，谁写谁触发缺页中断，内核才复制那一页','fork 之后父子谁先跑由调度器决定'],
+ api:'pid_t fork(void)',
+ code:'pid_t id = fork();\nif(id == 0){ /* 子进程 */ }\nelse if(id > 0){ /* 父进程 */ }',
+ exam:'fork 一次调用两次返回；写时拷贝让 fork 不必立刻复制全部内存。',
+ related:['pcb','mm','pgd']},
+sigsrc:{title:'信号源：kill / Ctrl+C / 异常',tag:'信号',focus:F('signal'),
+ essence:'信号的产生途径：键盘（Ctrl+C→SIGINT、Ctrl+Z→SIGTSTP）、kill 命令/系统调用、软件条件（alarm→SIGALRM、管道破裂→SIGPIPE）、硬件异常（越界→SIGSEGV、除零→SIGFPE）。',
+ points:['kill -l 查看全部信号；kill -9 pid 发 SIGKILL','Ctrl+C 本质是终端驱动向前景进程组发 SIGINT','硬件异常由 CPU 识别（页表权限/除零），内核转成对应信号'],
+ api:'kill(pid, sig) / raise(sig) / abort() / alarm(n)',
+ exam:'SIGPIPE：读端关闭后继续写管道触发；alarm(0) 取消闹钟。',
+ related:['pcb_signal','pipe']},
+/* ===== 调度 ===== */
+cpu:{title:'CPU 与 cr3',tag:'调度',focus:F('sched'),
+ essence:'每个 CPU 有自己的 runqueue。进程上 CPU 运行时，其页目录物理地址装入 cr3 寄存器 —— MMU 从此按这个进程的页表翻译地址。',
+ points:['进程切换的核心动作之一：换 cr3（换页表）+ 换寄存器上下文','多核下负载均衡把进程在 CPU 间迁移','时间片耗尽 → 从 active 挪到 expired，让出 CPU'],
+ related:['runqueue','pgd','pcb_thread']},
+runqueue:{title:'runqueue · O(1) 调度队列',tag:'调度',focus:F('sched'),
+ essence:'每个 CPU 一个 runqueue，内含 active / expired 两个优先级数组：nr_active 计数、bitmap[5]（5×32=160 位）、queue[140] 条队列（0~99 实时，100~139 普通）。',
+ points:['选下一个进程：在 bitmap 里找最低位的 1 → 定位最高优先级非空队列 → 取队首，O(1)','时间片用完的进程挂到 expired 同优先级队尾，保证公平','active 空了就把 active/expired 两个指针交换，一轮重新开始'],
+ exam:'bitmap[5] 覆盖 140 个优先级；普通进程默认优先级 120（nice=0）；交换指针是 O(1) 的关键。',
+ note:'课程讲经典 O(1) 调度器；现代 Linux 用 CFS（红黑树+虚拟运行时间），思想同样是“挑最该跑的”。',
+ related:['pcb_prio','cpu','pcb_state']},
+/* ===== 内存 ===== */
+seg_text:{title:'代码段 .text',tag:'内存段',focus:F('mem'),
+ essence:'存放编译后的机器指令，只读+可执行。多个进程跑同一程序时，物理内存里代码只需一份，页表都映射过去。',
+ points:['对应 ELF 的 .text 节，加载时按 Program Header 建立只读 VMA','写代码段 → 页表权限拒绝 → SIGSEGV'],
+ related:['elf','seg_data','frame_code']},
+seg_data:{title:'数据段 .data / .bss',tag:'内存段',focus:F('mem'),
+ essence:'.data 存已初始化全局/静态变量，.bss 存未初始化（不占文件体积，加载时清零）—— 两者紧邻，权限可读写。',
+ points:['全局变量、static 变量都在这两段，进程生命周期内一直存在','bss 在 ELF 文件里只记大小不记内容，所以未初始化大数组不撑大可执行文件'],
+ exam:'.data 与 .bss 区别：是否已初始化；bss 不占磁盘空间。',
+ related:['seg_text','seg_bss','elf']},
+seg_bss:{title:'.bss · 未初始化数据',tag:'内存段',focus:F('mem'),
+ essence:'未初始化全局/静态变量的预留区：ELF 里只记大小，加载时映射清零页。',
+ points:['int g_arr[1000000]; 不初始化的话可执行文件几乎不变大','首次访问才真正分配物理页（缺页中断按需给页）'],
+ related:['seg_data']},
+seg_heap:{title:'堆 heap（brk 上移）',tag:'内存段',focus:F('mem'),
+ essence:'动态内存区，向高地址增长。malloc 小块内存（<128KB）通过 brk 系统调用上移堆顶；大块直接走 mmap 区。',
+ points:['start_brk 是堆起点，brk 是当前堆顶 —— 都存在 mm_struct 里','free 不一定立刻还给 OS，glibc 先缓存复用','堆与 mmap 区之间留有巨大空洞，各自向对方方向增长'],
+ api:'malloc / free（库函数）→ brk / mmap（系统调用）',
+ exam:'malloc 不是系统调用；>128KB 走 mmap；brk 移动堆顶指针。',
+ related:['mm','seg_mmap']},
+seg_mmap:{title:'mmap 共享映射区',tag:'内存段',focus:F('mem'),
+ essence:'堆与栈之间的大片区域：动态库(.so)、mmap 文件映射、大块 malloc、线程的用户栈都安排在这里。',
+ points:['动态库代码物理上一份，映射进各进程 mmap 区（位置无关码 -fPIC）','mmap 建立 VMA 时先不分配物理页，访问时缺页中断按需加载','线程栈就在这个区域里各占一段 —— 所以线程栈溢出可能踩到别的线程数据'],
+ api:'mmap / munmap',
+ related:['dynlib','tstack1','shm']},
+seg_stack:{title:'栈 stack（向下增长）',tag:'内存段',focus:F('mem'),
+ essence:'函数栈帧、局部变量、参数从这里分配，向低地址增长。栈顶环境变量/命令行参数区（env_start~arg_end）也在 mm_struct 中记录。',
+ points:['递归过深/超大局部数组 → 栈溢出（8MB 默认上限 ulimit -s）','函数返回后栈帧回收，返回局部变量地址是经典错误','环境变量表 environ 就在栈顶附近，getenv/putenv 操作它'],
+ exam:'栈向低地址增长、堆向高地址增长；export 的变量能被子进程继承（随 fork 拷贝）。',
+ related:['mm','seg_heap']},
+seg_kernel:{title:'内核空间 3G~4G',tag:'内存段',focus:F('mem'),
+ essence:'32 位 4GB 空间按 3:1 划分：0~3G 用户空间各进程独立，3G~4G 内核空间所有进程页表共享同一份映射 —— 陷入内核不用换页表。',
+ points:['内核页表映射到同一块物理内存，任何进程陷入内核看到的内核代码数据一致','用户态访问 3G 以上地址：页表权限位拒绝 → SIGSEGV','这就是“段错误”最常见的两种来源：野指针（未映射）与越权（权限不符）'],
+ exam:'3G/1G 划分；内核空间映射共享；用户态碰内核地址=段错误。',
+ note:'64 位内核布局完全不同（高半区 canonical 地址），课程以 32 位模型讲解原理。',
+ related:['mode','pgd']},
+seg_reserved:{title:'0~128M 受保护区',tag:'内存段',focus:F('mem'),
+ essence:'地址空间最低处故意不映射：让空指针及小偏移解引用必然段错误，第一时间暴露 bug。',
+ points:['*(int*)0 = 1; 立即 SIGSEGV','并非物理内存前 128M 不能用，只是该进程虚拟地址不映射'],
+ related:['seg_kernel']},
+mm:{title:'mm_struct · 内存描述符',tag:'结构',focus:F('mem'),
+ essence:'一个 mm_struct 描述整个用户地址空间：mmap 指向 VMA 链表/红黑树，pgd 指向页目录，还记录代码段/数据段/堆/栈/参数区的起止边界。',
+ points:['start_code/end_code、start_data/end_data、start_brk/brk、start_stack、arg_start/arg_end、env_start/env_end','mm_users（多少线程共享）与 mm_count（内核引用计数）','PCB.mm → mm_struct → 各 VMA → 页表 → 物理页，这条链就是进程内存的全部真相'],
+ related:['vma','pgd','pcb_mm','seg_heap']},
+vma:{title:'vm_area_struct · 虚拟内存区域',tag:'结构',focus:F('mem'),
+ essence:'每一段连续、权限一致的虚拟区间是一个 VMA：vm_start / vm_end / vm_flags(读写执行) / vm_next。堆顶上移=改 VMA 边界，mmap=新增 VMA。',
+ points:['缺页中断时内核先查“地址落在哪个 VMA”：不在任何 VMA → 段错误；在但没物理页 → 分配/加载','动态库、线程栈、mmap 文件都对应独立 VMA（vm_file 指回文件）','cat /proc/PID/maps 看到的就是 VMA 列表'],
+ exam:'缺页中断先查 VMA 合法性；/proc/PID/maps 即 VMA 视图。',
+ related:['mm','seg_mmap','pgd']},
+/* ===== 页表 ===== */
+pgd:{title:'页目录 PGD（高10位）',tag:'页表',focus:F('paging'),
+ essence:'32 位虚拟地址拆成 10|10|12：高 10 位在页目录（1024 项）里选一项，指向一张页表。cr3 寄存器存的就是当前进程页目录的物理地址。',
+ points:['页目录本身也占一个 4KB 页，1024 项 × 4B','每项存的是下一级页表的物理地址 + 权限标志位','换进程 = 换 cr3，同一虚拟地址从此翻译到不同物理页'],
+ related:['pt','cpu','mm']},
+pt:{title:'页表 PT（中10位 + 低12位偏移）',tag:'页表',focus:F('paging'),
+ essence:'中 10 位在页表（1024 项）里选一项得到物理页框号；低 12 位是 4KB 页内偏移，直接拼在页框地址后面 —— 翻译完成。',
+ points:['页表项存：物理页框号(高20位) + 权限位(R/W、U/S、存在位)','1024×1024×4KB = 4GB，正好覆盖整个 32 位空间','权限检查在翻译时由 MMU 硬件完成：写只读页/用户态碰内核页 → 异常 → 内核发信号或做 COW'],
+ exam:'10-10-12 划分；页大小 4KB=2^12；页表项含权限位，COW 靠改只读位实现。',
+ related:['pgd','frames','pcb_child']},
+frames:{title:'物理内存 · 页框阵列',tag:'物理内存',focus:F('paging'),
+ essence:'物理内存被切成 4KB 页框，每页一个 struct page 描述。虚拟页→物理页框的映射由页表决定：不同虚拟页可以映射同一页框（共享），也可以暂时没有页框（缺页）。',
+ points:['代码页：多个进程映射同一份（只读共享）','共享内存页：两个进程页表指向同一页框且可写 —— 最快的 IPC','缺页中断：访问已映射 VMA 但无页框时，内核现场分配/换入'],
+ related:['frame_shm','frame_code','pt']},
+frame_code:{title:'代码物理页（只读共享）',tag:'物理页',focus:F('paging'),
+ essence:'同一程序的多个进程，代码段页表都指向这同一个物理页框，权限只读 —— 内存里程序代码永远只有一份。',
+ related:['seg_text','frames']},
+frame_shm:{title:'共享内存物理页',tag:'物理页',focus:F('ipc'),
+ essence:'SystemV 共享内存的核心：内核拿出一块物理页，让两个进程的页表都映射到它。此后读写这块内存就是读写同一物理位置 —— 零拷贝，最快 IPC。',
+ points:['shmget 创建/获取 → shmat 挂接到自己地址空间（建页表映射）→ 直接读写 → shmdt 断开 → shmctl 删除','ipcs -m 查看，ipcrm -m 删除；生命周期随内核，进程退出不自动销毁','对比管道：管道要“用户→内核→用户”两次拷贝，共享内存零次'],
+ api:'shmget / shmat / shmdt / shmctl',
+ exam:'共享内存最快（无拷贝）但不带同步，需配信号量/管道做互斥；删除要在全部 detach 之后。',
+ related:['shm','pgd_b','pt']},
+/* ===== 文件系统 ===== */
+files:{title:'files_struct · 打开文件表',tag:'结构',focus:F('io'),
+ essence:'PCB.files 指向它，核心成员 fd_array[]：下标即文件描述符，元素是指向 struct file 的指针。open 返回最小未占用下标。',
+ points:['0/1/2 默认被 stdin/stdout/stderr 占用，都指向终端文件','fd 只在进程内有意义；两个进程 fd 都是 3 也可能指向不同文件','fork 后父子 fd_array 指向相同 file 结构体，共享文件偏移'],
+ related:['fd0','fd1','fd3','pcb_files']},
+fd0:{title:'fd 0 · stdin',tag:'描述符',focus:F('io'),
+ essence:'标准输入，默认指向终端文件的读端。scanf/fgets 底层从 fd 0 读。',
+ points:['重定向输入：close(0) 后 open(file) 或 dup2(fd,0)','三个标准流由启动时打开，shell 负责准备'],
+ related:['files','fd1']},
+fd1:{title:'fd 1 · stdout（重定向演示）',tag:'描述符',focus:F('io'),
+ essence:'标准输出。printf 底层 write(1,...)。重定向的本质：让 fd_array[1] 改指向别的 file —— printf 代码一行不改，输出就去了文件。',
+ points:['dup2(fd,1)：把 fd 的指向复制到下标 1，原终端 file 引用计数减一','shell 的 > 就是 fork 后在子进程里做这件事再 exec','这就是“一切皆文件”的威力：上层接口不变，底层对象随便换'],
+ api:'dup2(oldfd, newfd)',
+ code:'int fd = open("log.txt", O_WRONLY|O_CREAT|O_TRUNC, 0666);\ndup2(fd, 1);\nprintf("hello file\\n");',
+ exam:'重定向=改 fd_array 指向；dup2 原子地关闭 newfd 再复制。',
+ related:['files','file_tty','file_disk']},
+fd2:{title:'fd 2 · stderr',tag:'描述符',focus:F('io'),
+ essence:'标准错误，与 stdout 分开：./prog > out.txt 2> err.txt 可分别重定向；&> 全部重定向。',
+ related:['fd1']},
+fd3:{title:'fd 3 · 打开的磁盘文件',tag:'描述符',focus:F('io'),
+ essence:'open("myfile") 返回 3（最小可用）。链路：fd_array[3] → struct file → inode → 磁盘数据块。',
+ related:['file_disk','inode']},
+file_tty:{title:'struct file · 终端文件',tag:'结构',focus:F('io'),
+ essence:'每次 open 在内核创建一个 struct file：f_pos 偏移量、f_flags 打开标志、f_op 指向该文件类型的操作函数表。终端也是文件，有自己的 read/write 实现。',
+ points:['stdin/stdout/stderr 三个 fd 指向终端的 file 结构','设备文件的 f_op 指向驱动提供的函数 —— “一切皆文件”靠函数表多态实现'],
+ related:['fd1','fops']},
+file_disk:{title:'struct file · 磁盘文件',tag:'结构',focus:F('io'),
+ essence:'磁盘文件的 file 结构体：f_op 指向 ext 文件系统的操作表，f_inode 指回内存 inode。读写经页缓存(Page Cache)再到磁盘。',
+ points:['write 先写进内核缓冲区，fsync/fflush 才落盘 —— 缓冲区层次：C 库缓冲 → 内核缓冲 → 磁盘','fork 后父子共享同一个 file，f_pos 也共享，交替写不会互相覆盖'],
+ exam:'C 缓冲区(用户级) vs 内核缓冲区；fflush 刷库缓冲，fsync 刷内核缓冲。',
+ related:['fops','inode','fd1']},
+fops:{title:'file_operations · 操作函数表',tag:'结构',focus:F('io'),
+ essence:'一张函数指针表：read/write/open/llseek… 每种文件（磁盘/终端/管道/socket）填自己的实现。VFS 用同一套接口调用不同实现 —— C 语言版多态。',
+ points:['read(fd) → fd_array → file → f_op->read()，一路函数指针','这就是虚拟文件系统 VFS 的核心设计'],
+ related:['file_disk','pipe']},
+inode:{title:'inode · 文件元数据',tag:'文件系统',focus:F('fs'),
+ essence:'一个文件一个 inode：存属性（大小/权限/属主/时间）+ 数据块索引数组（12 直接 + 一/二/三级间接）。文件名不在 inode 里！',
+ points:['ls -i 看 inode 号；stat 看全部属性','大文件靠间接索引块层层扩展，4KB 块 × 三级索引可支持超大文件','目录的 data block 存“文件名 → inode 号”映射表，这就是文件名的存放处'],
+ exam:'inode 不含文件名；目录也是文件，内容是名字到 inode 的映射。',
+ related:['itable','dblocks','hardlink','dir']},
+dir:{title:'目录的本质',tag:'文件系统',focus:F('fs'),
+ essence:'目录也是文件：有自己的 inode，data block 里存一张表 —— 每行是 (文件名, inode号)。打开文件 = 沿路径逐级查目录表找到 inode。',
+ points:['路径解析 /a/b/c：查 / 的目录表得 a 的 inode → 查 a 的表得 b → …','这解释了为什么目录需要 x 权限（“进入/搜索”权限）'],
+ related:['inode','hardlink']},
+hardlink:{title:'硬链接 vs 软链接',tag:'文件系统',focus:F('fs'),
+ essence:'硬链接：目录表里新增一行名字指向同一个 inode（链接数+1），没有新文件。软链接：新建一个独立 inode 的文件，内容是目标路径字符串。',
+ points:['ln a b 硬链接；ln -s a b 软链接','删掉原文件：硬链接不受影响（inode 链接数>0 数据还在）；软链接悬空失效','硬链接不能跨文件系统、不能给目录建（防环）；软链接都可以'],
+ exam:'硬链接=同 inode 多名字；软链接=独立文件存路径；链接数归零才真正释放数据块。',
+ related:['inode','dir']},
+disk:{title:'磁盘 → 分区 → 块组',tag:'文件系统',focus:F('fs'),
+ essence:'磁盘开头 MBR 记录分区表；每个分区格式化成 Ext2/3/4：开头 Boot Sector，之后切成一个个 Block Group 管理 —— 分而治之。',
+ points:['Ext3/4 在 Ext2 基础上加日志/extent，核心组织思想相同','CHS/LBA 定位扇区，文件系统以 4KB 块为单位管理'],
+ related:['blockgroup']},
+blockgroup:{title:'Block Group 内部布局',tag:'文件系统',focus:F('fs'),
+ essence:'每个块组：Super Block(冗余备份) + GDT + 块位图 + inode位图 + inode表 + 数据块。位图让“找空闲”变成查 bit，O(1) 级分配。',
+ points:['超级块损坏可由其他组的备份恢复 —— 所以它出现在多个组里','格式化=写入这些管理结构；df 的总量/剩余就来自超级块统计'],
+ related:['sb','gdt','bbitmap','ibitmap','itable','dblocks']},
+sb:{title:'Super Block · 超级块',tag:'管理结构',focus:F('fs'),
+ essence:'整个文件系统的全局账本：总块数/inode数、空闲数量、块大小、挂载与检查时间。多个块组存备份，防止单点损坏。',
+ points:['df -h 的数据来源；超级块全坏=文件系统报废'],
+ related:['blockgroup','gdt']},
+gdt:{title:'GDT · 块组描述符表',tag:'管理结构',focus:F('fs'),
+ essence:'每项描述一个块组：块位图/inode位图/inode表在哪个块、空闲块数、空闲inode数、已用目录数。',
+ related:['blockgroup','sb']},
+bbitmap:{title:'Data Block Bitmap · 块位图',tag:'管理结构',focus:F('fs'),
+ essence:'每个 bit 对应一个数据块：1 已用 0 空闲。分配数据块=找 0 置 1，释放=置 0。',
+ related:['blockgroup','dblocks']},
+ibitmap:{title:'inode Bitmap · inode位图',tag:'管理结构',focus:F('fs'),
+ essence:'每个 bit 对应 inode 表里一个 inode 槽位。新建文件先在这里找空闲位。',
+ exam:'磁盘没满却建不了文件：inode 位图用光了（小文件过多）。',
+ related:['blockgroup','itable']},
+itable:{title:'inode Table · inode表',tag:'管理结构',focus:F('fs'),
+ essence:'inode 数组，格式化时定长建好。inode 号就是数组下标 —— 拿到号就能 O(1) 定位。',
+ related:['inode','ibitmap']},
+dblocks:{title:'Data Blocks · 数据块区',tag:'管理结构',focus:F('fs'),
+ essence:'真正存文件内容的大片区域。inode 的索引数组指向这里；目录文件的内容（名字→inode表）也存在这里。',
+ related:['inode','dir','bbitmap']},
+/* ===== IPC ===== */
+pipe:{title:'匿名管道 · 内核缓冲区',tag:'IPC',focus:F('ipc'),
+ essence:'pipe(fd[2]) 让内核开一块缓冲（当作文件），返回两个 fd：fd[0] 读端、fd[1] 写端。数据从写端进内核、读端出 —— 两次拷贝。只能亲缘进程使用（靠 fork 继承 fd）。',
+ points:['半双工，方向固定；要双向就开两条管道','写满则 write 阻塞，读空则 read 阻塞 —— 天然带同步','读端全关再写 → SIGPIPE；写端全关再读 → read 返回 0','进程池就是父进程为每个子进程预建管道，按 fd 派任务'],
+ api:'pipe(fd) / read / write / close',
+ code:'int fd[2]; pipe(fd);\nif(fork()==0){ close(fd[1]); read(fd[0],buf,n); }\nelse{ close(fd[0]); write(fd[1],msg,n); }',
+ exam:'管道生命周期随进程；只能亲缘进程；读写阻塞规则 + SIGPIPE。',
+ related:['fifo','pcb_b','sigsrc','fops']},
+fifo:{title:'命名管道 FIFO',tag:'IPC',focus:F('ipc'),
+ essence:'mkfifo 创建，语义与匿名管道几乎一致，但在文件系统里有名字（有 inode、不占数据块）—— 任意两个进程都能按路径打开它通信。',
+ points:['ls -l 首字母 p；数据不落盘，仍走内核缓冲','解决了匿名管道只能亲缘进程使用的限制'],
+ api:'mkfifo(path, mode)',
+ related:['pipe','inode']},
+shm:{title:'SystemV 共享内存',tag:'IPC',focus:F('ipc'),
+ essence:'最快 IPC：两个进程页表映射同一块物理内存，读写直达，零拷贝。代价是不自带同步，需要信号量/管道配合。',
+ points:['shmget(key,size,IPC_CREAT|0666) → shmat 挂接 → 直接指针读写 → shmdt → shmctl(IPC_RMID)','生命周期随内核：进程退了共享区还在，ipcs -m 可见，ipcrm -m 删除','ftok(path,proj) 生成唯一 key，让无关进程拿到同一块'],
+ exam:'最快但需自己同步；删除发生在最后一次 detach 之后；对比管道两次拷贝。',
+ related:['frame_shm','pgd_b','pipe']},
+pgd_b:{title:'进程B的页表',tag:'页表',focus:F('ipc'),
+ essence:'B 有自己独立的页目录/页表 —— 但 shmat 之后，其中一项指向了与 A 相同的物理页框。隔离与共享，都只是页表项的指向问题。',
+ related:['frame_shm','pgd','shm']},
+/* ===== 线程 ===== */
+lwp1:{title:'线程1（LWP）',tag:'线程',focus:F('thread'),
+ essence:'pthread_create 创建的轻量级进程：内核同样为它建 task_struct 并参与调度，但 mm、files、sighand 都直接共享主线程的 —— 所以线程共享地址空间和文件。',
+ points:['共享：地址空间(mm)、fd表、信号处理方式、当前目录、全局变量','独享：线程 pid(LWP)、寄存器上下文、用户栈、内核栈、errno、线程局部存储','tgid = 主线程 pid，getpid() 在哪个线程里都返回 tgid'],
+ api:'pthread_create / pthread_join / pthread_exit',
+ exam:'线程是调度的基本单位，进程是资源分配的基本单位；errno 每线程独立。',
+ related:['lwp2','mm','tstack1','pcb_pid']},
+lwp2:{title:'线程2（LWP）',tag:'线程',focus:F('thread'),
+ essence:'又一个执行流：自己的 PCB 和栈，其余资源与线程1、主线程完全共享。一个线程崩溃（段错误），整个进程一起退出。',
+ points:['pthread_join 回收线程，否则类似“僵尸线程”泄漏资源','线程切换也要换寄存器上下文，但不换页表 —— 比进程切换轻'],
+ related:['lwp1','tstack2']},
+tstack1:{title:'线程1用户栈（mmap区）',tag:'线程',focus:F('thread'),
+ essence:'线程栈不在主栈里，而是在 mmap 共享区各划一段（默认 8MB）。局部变量线程私有，就私有在这里。',
+ points:['线程栈相邻：一个线程栈溢出可能踩坏邻居线程的数据','ulimit -s 影响默认线程栈大小；pthread_attr_setstacksize 可定制'],
+ related:['seg_mmap','lwp1']},
+tstack2:{title:'线程2用户栈（mmap区）',tag:'线程',focus:F('thread'),
+ essence:'同上：每个线程一段独立栈区间，VMA 各自独立，但都属于同一个 mm_struct。',
+ related:['seg_mmap','lwp2']},
+/* ===== ELF ===== */
+elf:{title:'ELF 可执行文件',tag:'加载',focus:F('elf'),
+ essence:'Linux 下可执行文件/目标文件/动态库都是 ELF。两个视角：链接视图（Section：.text/.data/.bss…）给链接器看，执行视图（Segment：合并后的段）给加载器看。',
+ points:['ELF Header 是“说明书”：入口地址、Program/Section Header Table 的位置','加载按 Program Header 建 VMA：代码段只读、数据段可写，bss 清零 —— execve 的本质','readelf -h/-S/-l 分别看头/节/段'],
+ exam:'不是所有文件都是 ELF（脚本不是）；段=若干节的合并，加载以段为单位。',
+ related:['elfview','seg_text','dynlib']},
+elfview:{title:'链接视图 ⇄ 执行视图',tag:'加载',focus:F('elf'),
+ essence:'左：Section Header Table 管一堆节（.text .data .bss .rodata…），链接时按节合并。右：Program Header Table 管几个段，加载时按段映射进地址空间。',
+ points:['.o 只有链接视图；可执行文件两种视图都有','静态库=一堆 .o 打包(ar)，链接时拷进可执行文件；动态库运行期才加载'],
+ related:['elf','dynlib']},
+dynlib:{title:'动态库 / GOT / PLT',tag:'加载',focus:F('elf'),
+ essence:'.so 用 -fPIC -shared 编译成位置无关码，映射到 mmap 区任意位置都能跑。库函数地址运行期才确定：GOT 表存真实地址，PLT 跳板配合完成延迟绑定。',
+ points:['ldd 查看依赖；找不到库：LD_LIBRARY_PATH / /etc/ld.so.conf + ldconfig','位置无关：跳转用相对偏移，取全局地址查 GOT —— 代码页才能多进程共享','第一次调用走 PLT→解析→填 GOT，之后直接 GOT 跳转（延迟绑定）'],
+ api:'gcc -fPIC -shared / ldd / dlopen',
+ exam:'动态库节省内存与磁盘、升级方便；静态链接独立但体积大。GOT 在数据段可写，代码段保持只读共享。',
+ related:['seg_mmap','elf','frame_code']}
+};
+/* ---------- 世界构建 ---------- */
+const WD={};
+const FRAMES=[];
+function buildWorld(){
+  /* 进程A PCB */
+  WD.pcb=cardPanel('pcb','proc',V(-3.2,12.6,4),6.4,9.6,320,480,'task_struct · 进程A (PCB)',[
+    {id:'pcb_pid',label:'pid / tgid',sub:'进程唯一编号'},
+    {id:'pcb_state',label:'state',sub:'R运行 S睡眠 D磁盘睡眠 Z僵尸…'},
+    {id:'pcb_prio',label:'prio / nice',sub:'优先级 100~139，nice -20~19'},
+    {id:'pcb_mm',label:'mm_struct *mm',sub:'→ 内存描述符（地址空间）'},
+    {id:'pcb_files',label:'files_struct *files',sub:'→ 打开文件表（fd表）'},
+    {id:'pcb_signal',label:'pending / blocked / sighand',sub:'信号位图与处理函数表'},
+    {id:'pcb_parent',label:'parent / children',sub:'父子进程链表'},
+    {id:'pcb_thread',label:'thread (上下文)',sub:'切换时保存/恢复的寄存器'},
+    {id:'pcb_stack',label:'内核栈 / current',sub:'esp & ~(8K-1) 定位当前PCB'}
+  ],'#3cc9de');
+  /* 内核态/用户态小牌 */
+  WD.mode={id:'mode',zone:'proc',O:V(-3.2,2.7,4),u:V(6.4,0,0),v:V(0,-1.9,0),lw:320,lh:95,
+    rows:[{id:'mode',x:2,y:2,w:316,h:91}],
+    draw(g,fa,hot){
+      g.fillStyle=rgba('#10222a',fa*0.95);g.fillRect(0,0,320,95);
+      g.strokeStyle=hot?rgba('#e57373',fa):rgba('#2a4a56',fa);g.lineWidth=hot?3:1.5;g.strokeRect(1,1,318,93);
+      g.fillStyle=rgba('#e57373',fa);g.font='bold 16px "Microsoft YaHei"';
+      g.fillText('ring3 用户态 ⇄ ring0 内核态',16,38);
+      g.fillStyle=rgba('#84a7ae',fa);g.font='12px "Microsoft YaHei"';
+      g.fillText('系统调用 / 中断 / 异常 陷入内核 · 页表不换',16,68);
+    }};
+  /* 进程B */
+  WD.pcbB=cardPanel('pcb_b','ipc',V(-12.8,10.5,-20),5.6,7,280,350,'task_struct · 进程B',[
+    {id:'pcb_b',label:'pid: 2002',sub:'独立进程'},
+    {id:'pcb_b',label:'mm → 独立地址空间',sub:'A 的全局变量 B 看不见'},
+    {id:'pcb_b',label:'files → 独立fd表',sub:'与 A 完全隔离'},
+    {id:'pcb_b',label:'signal: 独立pending',sub:'信号互不相干'}
+  ],'#b48cf2');
+  /* fork 子进程 */
+  WD.child=cardPanel('pcb_child','proc',V(-8.5,9.8,-4),5,6,250,300,'子进程 (fork)',[
+    {id:'pcb_child',label:'pid: 2003',sub:'父进程 fork 返回 2003'},
+    {id:'pcb_child',label:'fork 返回值 = 0',sub:'一次调用，两次返回'},
+    {id:'pcb_child',label:'mm: 复制页表',sub:'物理页共享 · 写时拷贝'},
+    {id:'pcb_child',label:'files: 共享 file',sub:'文件偏移量也共享'}
+  ],'#3cc9de');
+  /* 线程 */
+  const lwpRows=n=>[
+    {id:'lwp'+n,label:'pid: 200'+n+' (LWP)',sub:'内核眼中的轻量级进程'},
+    {id:'lwp'+n,label:'tgid = 主进程pid',sub:'getpid() 返回 tgid'},
+    {id:'lwp'+n,label:'独享: 栈/寄存器/errno',sub:'各自的用户栈在 mmap 区'},
+    {id:'lwp'+n,label:'共享: mm/files/sighand',sub:'同一地址空间与fd表'}
+  ];
+  WD.lwp1=cardPanel('lwp1','thread',V(5,9.6,-8),4.6,5.6,230,280,'线程1 (LWP)',lwpRows(1),'#5ad48f');
+  WD.lwp2=cardPanel('lwp2','thread',V(9.8,8.8,-10.5),4.6,5.6,230,280,'线程2 (LWP)',lwpRows(2),'#5ad48f');
+  /* 打开文件表 */
+  WD.filesRows=[
+    {id:'fd0',label:'0  stdin',sub:'→ 终端文件（读）'},
+    {id:'fd1',label:'1  stdout',sub:'→ 终端文件（写）'},
+    {id:'fd2',label:'2  stderr',sub:'→ 终端文件（写）'},
+    {id:'fd3',label:'3  myfile',sub:'→ 磁盘文件'}
+  ];
+  WD.files=cardPanel('files','fs',V(-16,11.5,0),6,6.8,300,340,'files_struct · fd_array[]',WD.filesRows,'#e8b45a');
+  /* mm_struct */
+  WD.mm=cardPanel('mm','mem',V(27,12.5,1),7.6,8.2,380,410,'mm_struct · 内存描述符',[
+    {id:'vma',label:'mmap → VMA 链表/红黑树',sub:'每个区间一个 vm_area_struct'},
+    {id:'pgd',label:'pgd → 页目录',sub:'物理地址装入 cr3'},
+    {id:'mm',label:'start_code / end_code …',sub:'代码/数据段起止边界'},
+    {id:'seg_heap',label:'start_brk / brk',sub:'堆起点 / 当前堆顶'},
+    {id:'seg_stack',label:'start_stack',sub:'栈顶'},
+    {id:'mm',label:'arg_start ~ env_end',sub:'命令行参数与环境变量区'},
+    {id:'lwp1',label:'mm_users / mm_count',sub:'多少线程共享 / 引用计数'}
+  ],'#3cc9de');
+  /* 页目录 / 页表面板 */
+  function tablePanel(id,zone,O,title,hi){
+    return {id,zone,O,u:V(5,0,0),v:V(0,-6.5,0),lw:250,lh:325,
+      rows:[{id,x:2,y:2,w:246,h:321}],
+      draw(g,fa,hot){
+        g.fillStyle=rgba('#10222a',fa*0.96);g.fillRect(0,0,250,325);
+        g.strokeStyle=hot?rgba('#3cc9de',fa):rgba('#2a4a56',fa);g.lineWidth=hot?3:1.5;g.strokeRect(1,1,248,323);
+        g.fillStyle=rgba('#3cc9de',fa*0.16);g.fillRect(0,0,250,32);
+        g.fillStyle=rgba('#3cc9de',fa);g.font='bold 14px "Microsoft YaHei"';g.fillText(title,10,22);
+        const hiIdx=hi();
+        for(let i=0;i<16;i++){
+          const y=40+i*17;
+          const on=i===hiIdx;
+          g.fillStyle=on?rgba('#e8b45a',fa*0.9):rgba('#16303a',fa);
+          g.fillRect(56,y,150,14);
+          g.strokeStyle=rgba('#2a4a56',fa);g.strokeRect(56,y,150,14);
+          g.fillStyle=rgba('#84a7ae',fa);g.font='10px Consolas';
+          g.fillText(String(i*64),14,y+11);
+          if(on){g.fillStyle=rgba('#0b1519',fa);g.font='bold 10px Consolas';g.fillText('→ 下一级/页框',66,y+11);}
+        }
+        g.fillStyle=rgba('#5b7d85',fa);g.font='10px "Microsoft YaHei"';
+        g.fillText('1024 项（示意压缩为16行）',56,318);
+      }};
+  }
+  WD.pgd=tablePanel('pgd','paging',V(35,11.5,7),'页目录 PGD · 高10位',()=>S.pgdHi);
+  WD.pt=tablePanel('pt','paging',V(42,11.5,9),'页表 PT · 中10位',()=>S.ptHi);
+  WD.pgdB=tablePanel('pgd_b','ipc',V(4,9.5,-17),'进程B 页目录',()=>S.pgdHi>=0?S.pgdHi:-1);
+  /* 物理页框阵列 */
+  for(let r=0;r<5;r++)for(let c=0;c<6;c++){
+    const idx=r*6+c;
+    FRAMES.push({p:V(47.5+c*1.9,2+r*1.9,11),
+      id:idx===13?'frame_code':(idx===4?'frame_shm':'frames'),
+      color:idx===13?'#3cc9de':(idx===4?'#b48cf2':'#2a4a56')});
+  }
+  /* runqueue */
+  WD.rq={id:'runqueue',zone:'sched',O:V(-35,10.5,12),u:V(12,0,0),v:V(0,-7.2,0),lw:480,lh:288,
+    rows:[{id:'runqueue',x:2,y:2,w:476,h:284}],
+    draw(g,fa,hot){
+      g.fillStyle=rgba('#10222a',fa*0.96);g.fillRect(0,0,480,288);
+      g.strokeStyle=hot?rgba('#e57373',fa):rgba('#2a4a56',fa);g.lineWidth=hot?3:1.5;g.strokeRect(1,1,478,286);
+      g.fillStyle=rgba('#e57373',fa*0.15);g.fillRect(0,0,480,32);
+      g.fillStyle=rgba('#e57373',fa);g.font='bold 14px "Microsoft YaHei"';
+      g.fillText('runqueue · 每个CPU一个 (O(1)调度)',10,22);
+      const swap=S.schedSwap>0.5;
+      const rows=[[swap?'expired':'active',62,1],[swap?'active':'expired',124,0.45]];
+      for(const [name,y,base] of rows){
+        g.fillStyle=rgba('#d9e8ec',fa);g.font='bold 12px Consolas';
+        g.fillText(name+' →',10,y+11);
+        for(let i=0;i<140;i++){
+          const x=86+i*2.75;
+          let col=i<100?'#5b7d85':'#3cc9de';
+          let a=base;
+          if(i===120){col='#e8b45a';a=1;}
+          g.fillStyle=rgba(col,fa*a);
+          g.fillRect(x,y,2.2,16);
+        }
+        g.fillStyle=rgba('#5b7d85',fa);g.font='9.5px "Microsoft YaHei"';
+        g.fillText('0~99 实时',86,y+28);g.fillText('100~139 普通 (默认120)',362,y+28);
+      }
+      g.fillStyle=rgba('#d9e8ec',fa);g.font='bold 12px Consolas';g.fillText('bitmap[5]',10,196);
+      for(let i=0;i<5;i++){
+        g.fillStyle=i===3?rgba('#e8b45a',fa*0.85):rgba('#16303a',fa);
+        g.fillRect(86+i*30,182,26,20);
+        g.strokeStyle=rgba('#2a4a56',fa);g.strokeRect(86+i*30,182,26,20);
+        g.fillStyle=rgba('#84a7ae',fa);g.font='9px Consolas';
+        g.fillText(i===3?'0010…':'0000…',89+i*30,195);
+      }
+      g.fillStyle=rgba('#84a7ae',fa);g.font='11px "Microsoft YaHei"';
+      g.fillText('nr_active: 就绪进程总数 · 找最低位的1 → 最高优先级非空队列 → 取队首',10,232);
+      g.fillText('时间片耗尽 → 挂入 expired 队尾 · active 空 → 交换两指针',10,254);
+      if(S.schedSwap>0&&S.schedSwap<1){
+        const t=S.schedSwap;
+        const x=86+120*2.75,y=lerp(70,132,t<0.5?t*2:1);
+        g.beginPath();g.arc(x+1,y,5,0,7);
+        g.fillStyle=rgba('#e8b45a',fa);g.shadowColor='#e8b45a';g.shadowBlur=10;g.fill();g.shadowBlur=0;
+      }
+    }};
+  /* Block Group */
+  WD.bg={id:'blockgroup',zone:'fs',O:V(-52,11,2),u:V(13,0,0),v:V(0,-8,0),lw:520,lh:320,
+    rows:[
+      {id:'sb',x:12,y:44,w:110,h:56},{id:'gdt',x:132,y:44,w:90,h:56},
+      {id:'bbitmap',x:232,y:44,w:100,h:56},{id:'ibitmap',x:342,y:44,w:100,h:56},
+      {id:'itable',x:12,y:112,w:120,h:196},{id:'dblocks',x:142,y:112,w:366,h:196},
+      {id:'blockgroup',x:2,y:2,w:516,h:36}
+    ],
+    draw(g,fa,hot){
+      g.fillStyle=rgba('#10222a',fa*0.96);g.fillRect(0,0,520,320);
+      g.strokeStyle=hot?rgba('#e8b45a',fa):rgba('#2a4a56',fa);g.lineWidth=hot?3:1.5;g.strokeRect(1,1,518,318);
+      g.fillStyle=rgba('#e8b45a',fa*0.15);g.fillRect(0,0,520,36);
+      g.fillStyle=rgba('#e8b45a',fa);g.font='bold 14px "Microsoft YaHei"';
+      g.fillText('Block Group · Ext2 块组内部（分而治之）',12,24);
+      const tops=[['sb','Super Block','全局账本·多组备份',12,110],['gdt','GDT','组描述符表',132,90],
+        ['bbitmap','块位图','1已用 0空闲',232,100],['ibitmap','inode位图','找空闲inode',342,100]];
+      for(const [id,t,s,x,w] of tops){
+        const h=hovered===id||selected===id;
+        g.fillStyle=rgba(h?'#e8b45a':'#16303a',fa*(h?0.3:1));g.fillRect(x,44,w,56);
+        g.strokeStyle=rgba('#e8b45a',fa*(h?1:0.4));g.strokeRect(x,44,w,56);
+        g.fillStyle=rgba('#d9e8ec',fa);g.font='bold 12px "Microsoft YaHei"';g.fillText(t,x+8,66);
+        g.fillStyle=rgba('#84a7ae',fa);g.font='10px "Microsoft YaHei"';g.fillText(s,x+8,86);
+      }
+      const hi=hovered==='itable'||selected==='itable';
+      g.fillStyle=rgba('#16303a',fa);g.fillRect(12,112,120,196);
+      g.strokeStyle=rgba('#e8b45a',fa*(hi?1:0.4));g.strokeRect(12,112,120,196);
+      g.fillStyle=rgba('#d9e8ec',fa);g.font='bold 12px "Microsoft YaHei"';g.fillText('inode 表',24,132);
+      for(let i=0;i<9;i++){
+        g.fillStyle=rgba(i===2?'#e8b45a':'#2a4a56',fa*(i===2?0.7:1));
+        g.fillRect(24,142+i*18,96,13);
+      }
+      g.fillStyle=rgba('#84a7ae',fa);g.font='9.5px "Microsoft YaHei"';g.fillText('inode号=下标',24,304);
+      const hd=hovered==='dblocks'||selected==='dblocks';
+      g.fillStyle=rgba('#16303a',fa);g.fillRect(142,112,366,196);
+      g.strokeStyle=rgba('#e8b45a',fa*(hd?1:0.4));g.strokeRect(142,112,366,196);
+      g.fillStyle=rgba('#d9e8ec',fa);g.font='bold 12px "Microsoft YaHei"';g.fillText('Data Blocks 数据块区',154,132);
+      for(let r=0;r<7;r++)for(let c=0;c<13;c++){
+        const used=(r*13+c)%3!==0;
+        g.fillStyle=rgba(used?'#e8b45a':'#2a4a56',fa*(used?0.45:0.8));
+        g.fillRect(154+c*26,142+r*20,22,15);
+      }
+      g.fillStyle=rgba('#84a7ae',fa);g.font='9.5px "Microsoft YaHei"';
+      g.fillText('文件内容 / 目录的“名字→inode”表都存这里',154,300);
+    }};
+  /* ELF 双视图 */
+  WD.elfv={id:'elfview',zone:'elf',O:V(11,9.5,14),u:V(6.4,0,0),v:V(0,-6.4,0),lw:320,lh:320,
+    rows:[{id:'elfview',x:2,y:2,w:316,h:316}],
+    draw(g,fa,hot){
+      g.fillStyle=rgba('#10222a',fa*0.96);g.fillRect(0,0,320,320);
+      g.strokeStyle=hot?rgba('#6aa8f0',fa):rgba('#2a4a56',fa);g.lineWidth=hot?3:1.5;g.strokeRect(1,1,318,318);
+      g.fillStyle=rgba('#6aa8f0',fa*0.15);g.fillRect(0,0,320,32);
+      g.fillStyle=rgba('#6aa8f0',fa);g.font='bold 14px "Microsoft YaHei"';g.fillText('ELF 双视图',10,22);
+      g.font='bold 12px "Microsoft YaHei"';
+      g.fillStyle=rgba('#d9e8ec',fa);g.fillText('链接视图 (给链接器)',14,56);g.fillText('执行视图 (给加载器)',176,56);
+      const secs=[['.text 代码','#3cc9de'],['.rodata 只读','#3cc9de'],['.data 已初始化','#e8b45a'],['.bss 未初始化','#e8b45a']];
+      secs.forEach(([t,c],i)=>{
+        g.fillStyle=rgba(c,fa*0.25);g.fillRect(14,66+i*40,130,32);
+        g.strokeStyle=rgba(c,fa*0.6);g.strokeRect(14,66+i*40,130,32);
+        g.fillStyle=rgba('#d9e8ec',fa);g.font='11px Consolas';g.fillText(t,22,86+i*40);
+      });
+      g.fillStyle=rgba('#5b7d85',fa);g.fillRect(14,232,130,30);
+      g.fillStyle=rgba('#d9e8ec',fa);g.font='10px "Microsoft YaHei"';g.fillText('Section Header Table',20,251);
+      const segs=[['代码段 R+E','#3cc9de',66,72],['数据段 R+W','#e8b45a',146,72]];
+      for(const [t,c,y,h] of segs){
+        g.fillStyle=rgba(c,fa*0.25);g.fillRect(176,y,130,h);
+        g.strokeStyle=rgba(c,fa*0.6);g.strokeRect(176,y,130,h);
+        g.fillStyle=rgba('#d9e8ec',fa);g.font='11px "Microsoft YaHei"';g.fillText(t,184,y+24);
+      }
+      g.fillStyle=rgba('#5b7d85',fa);g.fillRect(176,232,130,30);
+      g.fillStyle=rgba('#d9e8ec',fa);g.font='10px "Microsoft YaHei"';g.fillText('Program Header Table',181,251);
+      g.strokeStyle=rgba('#6aa8f0',fa*0.8);g.beginPath();g.moveTo(148,160);g.lineTo(172,160);g.stroke();
+      g.beginPath();g.moveTo(172,160);g.lineTo(165,155);g.moveTo(172,160);g.lineTo(165,165);g.stroke();
+      g.fillStyle=rgba('#84a7ae',fa);g.font='10px "Microsoft YaHei"';
+      g.fillText('节按权限合并成段 · 加载以段为单位建 VMA',14,292);
+    }};
+}
+
+/* ---------- 每帧绘制世界 ---------- */
+function drawWorld(){
+  /* 地面网格 */
+  for(let x=-55;x<=55;x+=5){
+    const a=proj(V(x,0,-30)),b=proj(V(x,0,32));
+    if(a&&b)push((a.z+b.z)/2+50,()=>{ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);
+      ctx.strokeStyle='rgba(24,44,52,0.5)';ctx.lineWidth=1;ctx.stroke();});
+  }
+  for(let z=-30;z<=32;z+=5){
+    const a=proj(V(-55,0,z)),b=proj(V(55,0,z));
+    if(a&&b)push((a.z+b.z)/2+50,()=>{ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);
+      ctx.strokeStyle='rgba(24,44,52,0.5)';ctx.lineWidth=1;ctx.stroke();});
+  }
+  /* ===== 连接线（先画，垫底） ===== */
+  const L=(a,b,o)=>line3(a,b,o);
+  /* PCB → mm / files */
+  L(V(3.2,9.6,4),V(27,9,1),{color:'#3cc9de',from:'pcb_mm',to:'mm',zone:'proc',arrow:true});
+  L(V(-3.2,8.4,4),V(-10,8.6,0),{color:'#e8b45a',from:'pcb_files',to:'files',zone:'proc',arrow:true});
+  /* mm → 地址空间 / pgd */
+  L(V(27,10.5,1),V(23,11.8,4),{color:'#3cc9de',from:'mm',to:'seg_mmap',zone:'mem',arrow:true,dash:true});
+  L(V(34.6,9.5,1),V(35,8.5,7),{color:'#3cc9de',from:'pgd',to:'mm',zone:'paging',arrow:true});
+  /* 页表链 */
+  L(V(40,8.5,7),V(42,8.5,9),{color:'#3cc9de',from:'pgd',to:'pt',zone:'paging',arrow:true});
+  L(V(47,7.5,9),FRAMES[13].p,{color:'#3cc9de',from:'pt',to:'frame_code',zone:'paging',arrow:true});
+  L(V(47,9,9),FRAMES[4].p,{color:'#b48cf2',from:'pt',to:'frame_shm',zone:'paging',arrow:true});
+  /* CPU cr3 → pgd */
+  L(V(-23.5,3,14),V(35,5.5,7),{color:'#e57373',from:'cpu',to:'pgd',zone:'sched',dash:true});
+  /* PCB ↔ runqueue */
+  L(V(-3.2,11,4),V(-29,7,12),{color:'#e57373',from:'pcb',to:'runqueue',zone:'sched',dash:true,arrow:true});
+  /* fd → file → inode → 数据块 */
+  L(V(-16,9.9,0),V(-20.4,8.5,-1),{color:'#e8b45a',from:'fd0',to:'file_tty',zone:'fs',arrow:true});
+  L(V(-16,8.9,0),S.fd1Disk?V(-20.4,4.6,1.5):V(-20.4,8.2,-1),
+    {color:'#e8b45a',from:'fd1',to:S.fd1Disk?'file_disk':'file_tty',zone:'fs',arrow:true});
+  L(V(-16,7.9,0),V(-20.4,7.9,-1),{color:'#e8b45a',from:'fd2',to:'file_tty',zone:'fs',arrow:true});
+  L(V(-16,6.2,0),V(-20.4,4.2,1.5),{color:'#e8b45a',from:'fd3',to:'file_disk',zone:'fs',arrow:true});
+  L(V(-24.6,4.2,1.5),V(-27.3,4.2,0.4),{color:'#e8b45a',from:'file_disk',to:'inode',zone:'fs',arrow:true});
+  L(V(-30.7,4.2,0),V(-42,5.5,2),{color:'#e8b45a',from:'inode',to:'dblocks',zone:'fs',arrow:true,dash:true});
+  /* 管道 */
+  L(V(-11,6.5,0),V(-5.5,4.4,-12.5),{color:'#b48cf2',from:'files',to:'pipe',zone:'ipc',arrow:true});
+  L(V(-4.5,4.4,-13.5),V(-10,7,-20),{color:'#b48cf2',from:'pipe',to:'pcb_b',zone:'ipc',arrow:true});
+  /* 共享内存：B页表 → 同一物理页 */
+  L(V(8.2,7.5,-17),FRAMES[4].p,{color:'#b48cf2',from:'pgd_b',to:'frame_shm',zone:'ipc',arrow:true,dash:true});
+  /* 线程共享 */
+  L(V(7.3,7,-8),V(27,7.5,1),{color:'#5ad48f',from:'lwp1',to:'mm',zone:'thread',arrow:true});
+  L(V(12.1,6.2,-10.5),V(28,6.5,1),{color:'#5ad48f',from:'lwp2',to:'mm',zone:'thread',arrow:true});
+  L(V(5,7,-8),V(-10,7.2,0),{color:'#5ad48f',from:'lwp1',to:'files',zone:'thread',arrow:true,dash:true});
+  L(V(7.3,9.6,-8),V(18.7,12.4,2.4),{color:'#5ad48f',from:'lwp1',to:'tstack1',zone:'thread',dash:true});
+  L(V(12.1,8.8,-10.5),V(21.3,12.4,2.4),{color:'#5ad48f',from:'lwp2',to:'tstack2',zone:'thread',dash:true});
+  /* fork */
+  if(S.childAlpha>0.02){
+    L(V(0,7.5,3.7),V(-6,7,-4),{color:'#3cc9de',from:'pcb',to:'pcb_child',zone:'proc',arrow:true,alpha:S.childAlpha});
+    L(V(-3.5,7,-4),V(35,6,7),{color:'#3cc9de',from:'pcb_child',to:'pgd',zone:'proc',dash:true,alpha:S.childAlpha*0.7});
+  }
+  /* ELF 加载 */
+  L(V(10,3.5,12),V(17,1.8,4),{color:'#6aa8f0',from:'elf',to:'seg_text',zone:'elf',arrow:true,dash:true});
+  L(V(10,2.6,12),V(17,3.6,4),{color:'#6aa8f0',from:'elf',to:'seg_data',zone:'elf',arrow:true,dash:true});
+  L(V(14,2.8,10),V(17,11,4),{color:'#6aa8f0',from:'dynlib',to:'seg_mmap',zone:'elf',dash:true});
+  /* ===== 进程区 ===== */
+  box(null,V(0,7.8,4.35),6.6,9.8,0.5,'#16303a',{zone:'proc'});
+  panel(WD.pcb);panel(WD.mode);
+  label(V(0,14.2,4),'进程',{size:17,color:'#3cc9de',bold:true,important:true,zone:'proc'});
+  panel(WD.pcbB);
+  box(null,V(-10,7,-19.65),5.8,7.2,0.5,'#16303a',{zone:'ipc'});
+  if(S.childAlpha>0.02){
+    const d={...WD.child,alpha:S.childAlpha};panel(d);
+    box(null,V(-6,6.8,-3.65),5.2,6.2,0.5,'#16303a',{zone:'proc',alpha:S.childAlpha});
+  }
+  /* 线程 */
+  panel({...WD.lwp1,alpha:S.lwpAlpha});panel({...WD.lwp2,alpha:S.lwpAlpha});
+  label(V(7.5,11.3,-9),'线程 (共享地址空间的多执行流)',{size:14,color:'#5ad48f',bold:true,important:true,zone:'thread'});
+  /* ===== 地址空间塔 ===== */
+  const tw=6,td=4,tx=20,tz=4;
+  box('seg_reserved',V(tx,0.5,tz),tw,0.8,td,'#1a2b31',{zone:'mem'});
+  box('seg_text',V(tx,1.8,tz),tw,1.6,td,'#1f6f80',{zone:'mem'});
+  box('seg_data',V(tx,3.3,tz),tw,1.4,td,'#8a6a2f',{zone:'mem'});
+  box('seg_bss',V(tx,4.6,tz),tw,1.2,td,'#6b5426',{zone:'mem'});
+  box('seg_heap',V(tx,(5.2+S.heapTop)/2,tz),tw,S.heapTop-5.2,td,'#2f7a4f',{zone:'mem'});
+  box('seg_mmap',V(tx,11.8,tz),tw,2.4,td,'#5a4a8a',{zone:'mem'});
+  box('seg_stack',V(tx,15.8,tz),tw,2.4,td,'#28647a',{zone:'mem'});
+  box('seg_kernel',V(tx,18.5,tz),tw,2.2,td,'#6e3a3a',{zone:'mem'});
+  box('tstack1',V(18.7,11.8,1.9),1.7,1.1,0.9,'#5ad48f',{zone:'thread',alpha:S.tstackAlpha});
+  box('tstack2',V(21.3,11.8,1.9),1.7,1.1,0.9,'#5ad48f',{zone:'thread',alpha:S.tstackAlpha});
+  const seg=(y,t,c)=>label(V(16.2,y,1.6),t,{size:12.5,color:c||'#d9e8ec',zone:'mem',bg:true});
+  seg(0.5,'受保护 0~128M','#5b7d85');seg(1.8,'代码段 .text','#7fdcea');
+  seg(3.3,'数据段 .data','#f0cd8a');seg(4.6,'.bss','#c9a95f');
+  seg((5.2+S.heapTop)/2,'堆 heap ↑','#8fe6b4');seg(11.8,'mmap 共享区','#c9b3f5');
+  seg(15.8,'栈 stack ↓','#8fd0e6');seg(18.5,'内核空间','#f0a3a3');
+  label(V(24.2,1.0,tz),'0x08048000',{size:10.5,color:'#5b7d85',zone:'mem'});
+  label(V(24.2,S.heapTop,tz),'← brk 堆顶',{size:11,color:'#8fe6b4',zone:'mem'});
+  label(V(24.2,17.4,tz),'3G (0xC0000000)',{size:10.5,color:'#f0a3a3',zone:'mem'});
+  label(V(24.2,19.6,tz),'4G',{size:10.5,color:'#5b7d85',zone:'mem'});
+  label(V(tx,21.2,tz),'进程地址空间 (3G用户 + 1G内核)',{size:16,color:'#3cc9de',bold:true,important:true,zone:'mem'});
+  panel(WD.mm);
+  /* ===== 页表区 ===== */
+  panel(WD.pgd);panel(WD.pt);
+  label(V(39,13.2,8),'页表：虚拟地址 → 物理地址 (10|10|12)',{size:14,color:'#3cc9de',bold:true,important:true,zone:'paging'});
+  for(const f of FRAMES){
+    const glow=S.glow[f.id]||0;
+    box(f.id,f.p,1.5,1.5,1.5,f.color,{zone:'paging',glowColor:f.id==='frame_shm'?'#b48cf2':'#3cc9de'});
+  }
+  label(V(52,12.2,11),'物理内存 · 4KB 页框',{size:14,color:'#84a7ae',bold:true,important:true,zone:'paging'});
+  label(V(47.5+1.9,2+3*1.9+1.2,11),'代码页(只读共享)',{size:10.5,color:'#7fdcea',zone:'paging'});
+  label(V(47.5+4*1.9,2+1.2,11),'共享内存页',{size:10.5,color:'#c9b3f5',zone:'paging'});
+  if(S.cowMarks>0)label(V(52,13.6,11),'fork后: 页表标只读 → 写时拷贝COW',{size:12,color:'#e8b45a',zone:'paging',bg:true,alpha:S.cowMarks});
+  /* ===== 文件系统区 ===== */
+  WD.filesRows[1].sub=S.fd1Disk?'→ log.txt（已重定向 dup2）':'→ 终端文件（写）';
+  panel(WD.files);
+  label(V(-13,13,0),'打开文件表',{size:14,color:'#e8b45a',bold:true,important:true,zone:'fs'});
+  box('file_tty',V(-22.5,8.5,-1),4.2,2.8,2.4,'#7a5a2a',{zone:'fs',glowColor:'#e8b45a'});
+  label(V(-22.5,10.4,-1),'终端文件 struct file',{size:11,color:'#f0cd8a',zone:'fs',bg:true});
+  box('file_disk',V(-22.5,4.2,1.5),4.2,2.8,2.4,'#8a6a2f',{zone:'fs',glowColor:'#e8b45a'});
+  label(V(-22.5,2.3,1.5),'磁盘文件 struct file (f_op→操作表)',{size:11,color:'#f0cd8a',zone:'fs',bg:true,id:'fops'});
+  box('inode',V(-29,4.2,0),3.4,3.4,2.8,'#a07830',{zone:'fs',glowColor:'#e8b45a'});
+  label(V(-29,6.4,0),'inode (属性+块索引)',{size:11.5,color:'#f0cd8a',zone:'fs',bg:true});
+  label(V(-29,8.2,0),'硬链接: 同inode多名字',{size:11,color:'#d9e8ec',zone:'fs',bg:true,id:'hardlink'});
+  label(V(-29,9.6,0),'软链接: 独立文件存路径',{size:11,color:'#d9e8ec',zone:'fs',bg:true,id:'softlink'});
+  label(V(-34,10.8,0),'目录 = 名字→inode 映射表',{size:11,color:'#d9e8ec',zone:'fs',bg:true,id:'dir'});
+  box('disk',V(-40,1.1,6),15,2.2,9,'#22333c',{zone:'fs',glowColor:'#e8b45a'});
+  box('disk',V(-46.8,2.55,6),1.4,0.7,9,'#3a4c56',{zone:'fs'});
+  box('disk',V(-43.5,2.55,6),4.6,0.7,9,'#2c4048',{zone:'fs'});
+  box('disk',V(-38,2.55,6),5.6,0.7,9,'#2c4048',{zone:'fs'});
+  label(V(-46.8,3.6,6),'MBR',{size:10.5,color:'#84a7ae',zone:'fs'});
+  label(V(-43.5,3.6,6),'分区1',{size:10.5,color:'#84a7ae',zone:'fs'});
+  label(V(-38,3.6,6),'分区2 (Ext2)',{size:10.5,color:'#84a7ae',zone:'fs'});
+  label(V(-40,0.2,11.5),'磁盘 → 分区 → 块组',{size:14,color:'#e8b45a',bold:true,important:true,zone:'fs'});
+  panel(WD.bg);
+  /* ===== IPC 区 ===== */
+  box('pipe',V(-4,3.2,-13),5,2.4,3,'#4a3a6e',{zone:'ipc',glowColor:'#b48cf2',fillAlpha:0.55});
+  box(null,V(-4,2.1+S.pipeFill*1.05,-13),4.4,Math.max(S.pipeFill*2.1,0.05),2.4,'#b48cf2',{zone:'ipc',fillAlpha:0.75});
+  label(V(-4,5.2,-13),'内核管道缓冲区 (匿名管道)',{size:12,color:'#c9b3f5',zone:'ipc',bg:true,id:'pipe'});
+  label(V(-4,6.6,-13),'FIFO 命名管道: 有inode·不占数据块',{size:10.5,color:'#84a7ae',zone:'ipc',bg:true,id:'fifo'});
+  label(V(-4,8.6,-15),'进程间通信 IPC',{size:15,color:'#b48cf2',bold:true,important:true,zone:'ipc'});
+  panel(WD.pgdB);
+  label(V(24,7.2,-4),'shmat: 两进程页表 → 同一物理页 (零拷贝)',{size:11.5,color:'#c9b3f5',zone:'ipc',bg:true,id:'shm'});
+  /* ===== 调度区 ===== */
+  box('cpu',V(-26,2.4,14),5,4.6,5,'#6e3a3a',{zone:'sched',glowColor:'#e57373'});
+  label(V(-26,5.4,14),'CPU (cr3 ← 当前进程pgd)',{size:12,color:'#f0a3a3',zone:'sched',bg:true});
+  panel(WD.rq);
+  label(V(-29,12.4,12),'CPU 调度',{size:15,color:'#e57373',bold:true,important:true,zone:'sched'});
+  label(V(-14,5.5,14),'cr3',{size:11,color:'#e57373',zone:'sched'});
+  /* ===== ELF 区 ===== */
+  box('elf',V(8,2.6,12),4,5,2.6,'#2f4a6e',{zone:'elf',glowColor:'#6aa8f0'});
+  label(V(8,5.8,12),'ELF 可执行文件',{size:12.5,color:'#a3c4f0',zone:'elf',bg:true});
+  panel(WD.elfv);
+  label(V(14,2.2,10),'动态库.so → mmap区 (GOT/PLT)',{size:11,color:'#a3c4f0',zone:'elf',bg:true,id:'dynlib'});
+  /* ===== 信号源 ===== */
+  label(V(-9,14,-8),'信号源: kill -2 / Ctrl+C / 异常',{size:12,color:'#f0a3a3',zone:'proc',bg:true,id:'sigsrc',important:true});
+  L(V(-9,13.4,-8),V(-1,10.5,4),{color:'#e57373',from:'sigsrc',to:'pcb_signal',zone:'proc',dash:true,arrow:true});
+  /* ===== 流动粒子（动画） ===== */
+  for(const f of S.flows){
+    flowDots(f.pts,f.color,(performance.now()/f.dur)%1,f.count||4,f.alpha??1);
+  }
+}
+/* ---------- 动画系统 ---------- */
+const chipEl=document.getElementById('chip');
+function setChip(t){S.chip=t;chipEl.textContent=t;chipEl.style.display=t?'block':'none';}
+const ANIMS={
+load:{name:'execve 加载',view:'elf',dur:7000,
+ tick(p){
+  S.glow={elf:1};
+  S.flows=[{pts:[V(10,3.5,12),V(17,1.8,4)],color:'#6aa8f0',dur:1300},
+           {pts:[V(10,2.6,12),V(17,3.6,4)],color:'#6aa8f0',dur:1500}];
+  if(p<0.35)setChip('execve：读 ELF Header 与 Program Header Table，准备加载');
+  else if(p<0.7){S.glow={seg_text:1,seg_data:1};setChip('按“段”建立 VMA：代码段只读可执行，数据段可读写');}
+  else{S.glow={seg_bss:1,seg_mmap:1};setChip('bss 清零 · 动态库映射进 mmap 区 → 跳到入口地址开始执行');}
+ },
+ finish(){S.flows=[];S.glow={};setChip('');}},
+heap:{name:'malloc / brk',view:'mem',dur:6500,
+ tick(p){
+  S.heapTop=7.2+ease(clamp(p/0.55,0,1))*2.2;
+  if(p<0.5){S.glow={seg_heap:1};setChip('malloc 小块(<128KB)：堆不够用 → brk 上移堆顶，扩大堆 VMA');}
+  else if(p<0.8){S.glow={seg_mmap:1};setChip('malloc 大块(>128KB)：不动堆，直接在 mmap 区新建一块 VMA');}
+  else{S.glow={};setChip('free：先还给 glibc 缓存复用，不一定立刻归还操作系统');}
+ },
+ finish(){S.heapTop=9.4;S.glow={};setChip('');}},
+fork:{name:'fork + 写时拷贝',view:'proc',dur:8000,
+ tick(p){
+  if(p<0.25){S.childAlpha=ease(p/0.25);S.glow={pcb:1};setChip('fork()：内核复制父进程 PCB，得到子进程（子返回0，父返回子pid）');}
+  else if(p<0.55){S.childAlpha=1;S.glow={mm:1};setChip('复制 mm_struct 和页表，但物理页一页都不复制');}
+  else if(p<0.85){S.cowMarks=1;S.glow={frames:1};setChip('所有可写页的页表项标成只读 —— 父子暂时共享全部物理页');}
+  else{S.glow={pt:1};setChip('谁先写 → 权限异常 → 内核只复制被写的那一页：写时拷贝 COW');}
+  S.flows=[{pts:[V(0,7.5,3.7),V(0,7.5,-10.5)],color:'#3cc9de',dur:1100}];
+ },
+ finish(){S.childAlpha=1;S.cowMarks=1;S.flows=[];S.glow={};setChip('');}},
+sched:{name:'O(1) 调度一轮',view:'sched',dur:7000,
+ tick(p){
+  if(p<0.45){S.schedSwap=clamp(p/0.45,0,0.99);S.glow={runqueue:1};
+   setChip('时间片耗尽：进程从 active[120] 摘出，挂入 expired[120] 队尾');}
+  else if(p<0.7){S.schedSwap=0;setChip('调度：bitmap[5] 找最低位的 1 → 最高优先级非空队列 → 取队首，O(1)');}
+  else{S.schedSwap=1;setChip('active 空了 → 交换 active / expired 两个指针，开启新一轮');}
+ },
+ finish(){S.schedSwap=0;S.glow={};setChip('');}},
+dup2:{name:'dup2 重定向',view:'io',dur:6500,
+ tick(p){
+  if(p<0.4){S.glow={fd3:1};setChip('open("log.txt") → 返回最小可用描述符 fd=3');}
+  else if(p<0.7){S.fd1Disk=p>0.5;S.glow={fd1:1};setChip('dup2(3,1)：把 fd_array[1] 的指向改成磁盘文件');}
+  else{S.fd1Disk=true;S.glow={file_disk:1};
+   S.flows=[{pts:[V(-16,8.9,0),V(-20.4,4.6,1.5)],color:'#e8b45a',dur:900}];
+   setChip('printf 代码一行不改，输出已经进了文件 —— 这就是重定向的本质');}
+ },
+ finish(){S.fd1Disk=true;S.flows=[];S.glow={};setChip('');}},
+pipe:{name:'管道数据流',view:'ipc',dur:8000,
+ tick(p){
+  S.pipeFill=0.5+0.35*Math.sin(p*Math.PI*4);
+  S.flows=[{pts:[V(-11,6.5,0),V(-5.5,4.4,-12.5)],color:'#b48cf2',dur:1000,count:3},
+           {pts:[V(-4.5,4.4,-13.5),V(-10,7,-20)],color:'#b48cf2',dur:1000,count:3}];
+  if(p<0.33)setChip('write：用户缓冲 → 内核管道缓冲区（第 1 次拷贝）');
+  else if(p<0.66)setChip('read：内核缓冲 → 用户缓冲（第 2 次拷贝）· 管道共两次拷贝');
+  else setChip('写满 write 阻塞 / 读空 read 阻塞 · 读端全关再写 → SIGPIPE');
+ },
+ finish(){S.pipeFill=0.35;S.flows=[];setChip('');}},
+translate:{name:'地址翻译 10|10|12',view:'paging',dur:8000,
+ tick(p){
+  if(p<0.3){S.pgdHi=3;S.ptHi=-1;S.frameHi=-1;S.glow={pgd:1};
+   setChip('虚拟地址 0x3212CABC：高10位=200 → cr3 定位页目录，取第 200 项 → 页表物理地址');}
+  else if(p<0.6){S.pgdHi=3;S.ptHi=4;S.glow={pt:1};
+   S.flows=[{pts:[V(40,8.5,7),V(42,8.5,9)],color:'#3cc9de',dur:800}];
+   setChip('中10位=300 → 页表第 300 项：得到物理页框号，同时做权限检查(R/W、U/S)');}
+  else if(p<0.9){S.ptHi=4;S.frameHi=13;S.glow={frame_code:1};
+   S.flows=[{pts:[V(47,7.5,9),FRAMES[13].p],color:'#3cc9de',dur:800}];
+   setChip('物理地址 = 页框号×4KB + 低12位偏移 0xABC · 1024×1024×4KB 恰好覆盖 4GB');}
+  else setChip('写只读页 → 异常 → COW 或 SIGSEGV：保护与共享全靠页表权限位');
+ },
+ finish(){S.pgdHi=-1;S.ptHi=-1;S.frameHi=-1;S.flows=[];S.glow={};setChip('');}},
+shm:{name:'共享内存映射',view:'ipc',dur:7000,
+ tick(p){
+  if(p<0.35){S.glow={frame_shm:1};setChip('shmget：内核拿出一块物理内存（生命周期随内核，ipcs -m 可见）');}
+  else if(p<0.7){S.glow={pgd:1,pgd_b:1,frame_shm:1};
+   S.flows=[{pts:[V(47,9,9),FRAMES[4].p],color:'#b48cf2',dur:900},
+            {pts:[V(8.2,7.5,-17),FRAMES[4].p],color:'#b48cf2',dur:1400}];
+   setChip('shmat：A、B 两个进程各自的页表，都新增一项映射 → 同一个物理页框');}
+  else{S.glow={frame_shm:1};setChip('此后读写共享区=读写同一物理内存：零拷贝，最快 IPC · 同步要自己配信号量');}
+ },
+ finish(){S.flows=[];S.glow={};setChip('');}},
+thread:{name:'pthread_create',view:'thread',dur:7500,
+ start(){S.lwpAlpha=0;S.tstackAlpha=0;},
+ tick(p){
+  if(p<0.3){S.lwpAlpha=ease(p/0.3);S.glow={pcb:1};
+   setChip('pthread_create：内核为新线程建 task_struct（LWP），tgid = 主进程 pid');}
+  else if(p<0.6){S.lwpAlpha=1;S.tstackAlpha=ease((p-0.3)/0.3);S.glow={mm:1,files:1};
+   setChip('mm / files / sighand 直接共享 —— 不复制地址空间，这是线程“轻”的根源');}
+  else{S.lwpAlpha=1;S.tstackAlpha=1;S.glow={tstack1:1,tstack2:1};
+   setChip('在 mmap 区为每个线程划独立用户栈 · 寄存器上下文 / errno 每线程独享');}
+ },
+ finish(){S.lwpAlpha=1;S.tstackAlpha=1;S.glow={};setChip('');}},
+signal:{name:'信号递送',view:'signal',dur:8000,
+ tick(p){
+  if(p<0.25){S.pendingBit=1;S.glow={pcb:1};
+   S.flows=[{pts:[V(-9,13.4,-8),V(-1,10.5,4)],color:'#e57373',dur:900}];
+   setChip('产生：kill / Ctrl+C / 硬件异常 → PCB 的 pending 位图对应 bit 置 1（不是立刻执行）');}
+  else if(p<0.5){S.glow={pcb:1};setChip('blocked 屏蔽字检查：被屏蔽的信号继续挂起，解除屏蔽后才递送');}
+  else if(p<0.8){S.glow={pcb:1,seg_stack:1};
+   S.flows=[{pts:[V(3.2,9.6,4),V(17,15.8,4)],color:'#e57373',dur:1200}];
+   setChip('内核态 → 用户态返回前：递送！切到用户态执行 handler（自定义捕捉）');}
+  else setChip('handler 返回 → sigreturn 回内核恢复现场 · SIGKILL(9)/SIGSTOP(19) 不可捕捉屏蔽');
+ },
+ finish(){S.pendingBit=0;S.flows=[];S.glow={};setChip('');}}
+};
+let ANIM=null;
+function startAnim(id){
+  stopAnim();
+  const a=ANIMS[id];if(!a)return;
+  if(a.start)a.start();
+  ANIM={id,t0:performance.now()};
+  buildAnimBar();
+}
+function stopAnim(){
+  if(ANIM){const a=ANIMS[ANIM.id];if(a.finish)a.finish();ANIM=null;}
+  S.flows=[];S.glow={};S.pgdHi=-1;S.ptHi=-1;S.frameHi=-1;S.schedSwap=0;S.pendingBit=0;
+  setChip('');
+  buildAnimBar();
+}
+function tickAnim(now){
+  if(!ANIM)return;
+  const a=ANIMS[ANIM.id],p=(now-ANIM.t0)/a.dur;
+  if(p>=1){if(a.finish)a.finish();ANIM=null;buildAnimBar();return;}
+  a.tick(p);
+}
+function buildAnimBar(){
+  const bar=document.getElementById('animbar');
+  bar.innerHTML='<span class="lab">机制演示</span>';
+  const list=view==='overview'?['fork','pipe','translate','thread']:
+    Object.keys(ANIMS).filter(k=>ANIMS[k].view===view);
+  for(const k of list){
+    const b=document.createElement('button');
+    b.className='abtn'+(ANIM&&ANIM.id===k?' playing':'');
+    b.textContent=(ANIM&&ANIM.id===k?'■ ':'▶ ')+ANIMS[k].name;
+    b.onclick=()=>{ANIM&&ANIM.id===k?stopAnim():startAnim(k);};
+    bar.appendChild(b);
+  }
+  const r=document.createElement('button');
+  r.className='abtn';r.textContent='⟲ 重置演示';
+  r.onclick=()=>{stopAnim();resetS();};
+  bar.appendChild(r);
+}
+
+/* ---------- “一个程序的一生” 导览 ---------- */
+const TOUR=[
+ {view:'elf',anim:'load',title:'第1站 · 程序诞生（ELF 加载）',
+  text:'磁盘上躺着一个 ELF 文件。execve 按 Program Header 把代码段、数据段映射进地址空间，bss 清零，动态库挂到 mmap 区，然后从入口地址开始执行——程序活了。'},
+ {view:'mem',anim:'heap',title:'第2站 · 我的地址空间',
+  text:'每个进程都以为自己独占内存：代码/数据在下，堆向上长，栈向下长，中间 mmap 区放动态库和大块内存；3G 以上是所有进程共享映射的内核空间。'},
+ {view:'proc',anim:null,title:'第3站 · 内核眼中的我（PCB）',
+  text:'进程 = task_struct + 代码数据。PCB 里 mm 指向地址空间、files 指向 fd 表，还有信号三件套、优先级、亲缘链表。点击卡片各行可看每个成员的详解。'},
+ {view:'sched',anim:'sched',title:'第4站 · 排队上 CPU',
+  text:'每个 CPU 一个 runqueue：bitmap[5] + queue[140]，O(1) 找到最高优先级非空队列取队首。时间片耗尽去 expired 排队，active 空了就交换两个指针。'},
+ {view:'proc',anim:'fork',title:'第5站 · fork 分身',
+  text:'fork 复制 PCB、复制页表，但物理页一页不拷，全部标只读；谁先写谁触发异常，内核才复制那一页——写时拷贝，让 fork 又快又省。'},
+ {view:'io',anim:'dup2',title:'第6站 · 一切皆文件',
+  text:'fd 是 fd_array 的下标，经 file → f_op → inode 触达终端或磁盘。dup2 改一下下标 1 的指向，printf 就写进了文件——shell 重定向的全部秘密。'},
+ {view:'ipc',anim:'pipe',title:'第7站 · 管道传话',
+  text:'进程地址空间互相隔离，管道让内核开一块缓冲：写端进、读端出，两次拷贝，自带阻塞同步。只能亲缘进程用；FIFO 起个名字就能让任意进程通信。'},
+ {view:'paging',anim:'translate',title:'第8站 · 地址翻译',
+  text:'虚拟地址拆 10|10|12：cr3 → 页目录 → 页表 → 物理页框 + 页内偏移。权限检查也在这里完成：写只读页要么 COW、要么段错误。'},
+ {view:'ipc',anim:'shm',title:'第9站 · 最快的 IPC',
+  text:'共享内存 = 让两个进程的页表指向同一个物理页框，读写零拷贝。隔离与共享，本质都只是页表项的指向问题。同步需要自己配信号量。'},
+ {view:'thread',anim:'thread',title:'第10站 · 多线程分身',
+  text:'线程是共享 mm/files 的轻量级进程：各有 PCB、独立栈和寄存器，共享地址空间与 fd 表。切换不用换页表，所以比进程切换轻得多。'},
+ {view:'signal',anim:'signal',title:'第11站 · 信号谢幕',
+  text:'信号先记进 pending 位图，内核态返回用户态前才递送处理。进程退出后 PCB 暂留（僵尸态），等父进程 wait 读走退出码——一个程序的一生就此结束。'}
+];
+let tourIdx=-1;
+const tourEl=document.getElementById('tour');
+function gotoTour(i){
+  tourIdx=clamp(i,0,TOUR.length-1);
+  const s=TOUR[tourIdx];
+  setView(s.view);
+  if(s.anim)startAnim(s.anim);
+  document.getElementById('ttitle').textContent=s.title;
+  document.getElementById('tstep').textContent=(tourIdx+1)+' / '+TOUR.length;
+  document.getElementById('ttext').textContent=s.text;
+  document.getElementById('tnext').textContent=tourIdx===TOUR.length-1?'完成 ✓':'下一站 →';
+  tourEl.style.display='block';
+}
+function stopTour(){tourIdx=-1;tourEl.style.display='none';
+  document.getElementById('btour').classList.remove('on');}
+document.getElementById('btour').onclick=()=>{
+  if(tourIdx>=0){stopTour();return;}
+  document.getElementById('btour').classList.add('on');
+  closeDrawer();gotoTour(0);
+};
+document.getElementById('tnext').onclick=()=>{
+  tourIdx>=TOUR.length-1?stopTour():gotoTour(tourIdx+1);
+};
+document.getElementById('tprev').onclick=()=>gotoTour(tourIdx-1);
+document.getElementById('texit').onclick=stopTour;
+
+/* ---------- 主循环 ---------- */
+let lastInput=performance.now();
+function frame(now){
+  tickCam(now);tickAnim(now);camPrep();
+  if(view==='overview'&&!camTween&&now-lastInput>12000)cam.yaw+=0.00012*(16);
+  ITEMS=[];PICKS=[];
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  const g=ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,'#0c171c');g.addColorStop(1,'#0a1317');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  drawWorld();
+  ITEMS.sort((a,b)=>b.z-a.z);
+  for(const it of ITEMS)it.fn();
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  requestAnimationFrame(frame);
+}
+
+/* ---------- 输入 ---------- */
+let drag=null;
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('pointerdown',e=>{
+  lastInput=performance.now();
+  cv.setPointerCapture(e.pointerId);
+  drag={x:e.clientX,y:e.clientY,btn:e.button,shift:e.shiftKey,moved:false};
+  cv.classList.add('drag');
+});
+cv.addEventListener('pointermove',e=>{
+  const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
+  if(drag){
+    const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    if(Math.abs(dx)+Math.abs(dy)>3)drag.moved=true;
+    lastInput=performance.now();camTween=null;
+    if(drag.btn===2||drag.shift){
+      const k=cam.dist/persp_;
+      const rx=V(cy_,0,sy_),up=V(0,1,0);
+      cam.tx-=rx.x*dx*k;cam.tz-=rx.z*dx*k;
+      cam.ty+=dy*k;
+    }else{
+      cam.yaw+=dx*0.0052;
+      cam.pitch=clamp(cam.pitch+dy*0.0042,-1.35,0.5);
+    }
+    drag.x=e.clientX;drag.y=e.clientY;
+    hideTip();
+    return;
+  }
+  const id=pickAt(mx,my);
+  hovered=id;
+  cv.classList.toggle('pick',!!id);
+  if(id&&PARTS[id])showTip(e.clientX-r.left,e.clientY-r.top,PARTS[id].title);
+  else hideTip();
+});
+cv.addEventListener('pointerup',e=>{
+  cv.classList.remove('drag');
+  const wasDrag=drag&&drag.moved;drag=null;
+  if(wasDrag)return;
+  const r=cv.getBoundingClientRect();
+  const id=pickAt(e.clientX-r.left,e.clientY-r.top);
+  if(id&&PARTS[id])select(id);
+  else{selected=null;closeDrawer();}
+});
+cv.addEventListener('dblclick',e=>{
+  const r=cv.getBoundingClientRect();
+  const id=pickAt(e.clientX-r.left,e.clientY-r.top);
+  if(id&&PARTS[id]&&PARTS[id].focus)flyTo(PARTS[id].focus,900);
+});
+cv.addEventListener('wheel',e=>{
+  e.preventDefault();lastInput=performance.now();camTween=null;
+  cam.dist=clamp(cam.dist*Math.exp(e.deltaY*0.0011),8,130);
+},{passive:false});
+/* 触屏捏合 */
+let pinch=null;
+cv.addEventListener('touchstart',e=>{if(e.touches.length===2){
+  pinch=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+}},{passive:true});
+cv.addEventListener('touchmove',e=>{if(e.touches.length===2&&pinch){
+  const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+  cam.dist=clamp(cam.dist*pinch/d,8,130);pinch=d;lastInput=performance.now();
+}},{passive:true});
+cv.addEventListener('touchend',()=>pinch=null);
+window.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){closeDrawer();stopTour();document.getElementById('help').style.display='none';}
+});
+function pickAt(x,y){
+  PICKS.sort((a,b)=>a.z-b.z);
+  for(const p of PICKS)if(PARTS[p.id]&&inPoly(p.poly,x,y))return p.id;
+  return null;
+}
+const tipEl=document.getElementById('tip');
+function showTip(x,y,t){tipEl.style.display='block';tipEl.textContent=t;
+  tipEl.style.left=(x+14)+'px';tipEl.style.top=(y+10)+'px';}
+function hideTip(){tipEl.style.display='none';}
+
+/* ---------- 详情抽屉 / 进度 ---------- */
+const LSKEY='linux3d_courseware_v1';
+let visited=new Set();
+try{visited=new Set(JSON.parse(localStorage.getItem(LSKEY)||'[]'));}catch(e){}
+function saveProg(){
+  try{localStorage.setItem(LSKEY,JSON.stringify([...visited]));}catch(e){}
+  document.getElementById('progn').textContent=visited.size;
+}
+function select(id){
+  selected=id;
+  const p=PARTS[id];if(!p)return;
+  visited.add(id);saveProg();
+  document.getElementById('dtitle').textContent=p.title;
+  document.getElementById('dtag').textContent=p.tag||'结构';
+  let html=`<div class="ess">${p.essence}</div>`;
+  if(p.points&&p.points.length){
+    html+='<h3>结构与要点</h3><ul>'+p.points.map(x=>`<li>${x}</li>`).join('')+'</ul>';
+  }
+  if(p.api)html+=`<h3>关键接口</h3><div><code>${p.api}</code></div>`;
+  if(p.code)html+=`<h3>代码示意</h3><pre>${p.code.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</pre>`;
+  if(p.exam)html+=`<h3>易考点</h3><div class="exam">${p.exam}</div>`;
+  if(p.note)html+=`<div class="note">${p.note}</div>`;
+  if(p.related&&p.related.length){
+    html+='<h3>关联部件</h3><div class="rel">'+
+      p.related.filter(r=>PARTS[r]).map(r=>`<button data-r="${r}">${PARTS[r].title}</button>`).join('')+'</div>';
+  }
+  const body=document.getElementById('dbody');
+  body.innerHTML=html;body.scrollTop=0;
+  body.querySelectorAll('.rel button').forEach(b=>b.onclick=()=>{
+    const rid=b.dataset.r;select(rid);
+    if(PARTS[rid].focus)flyTo(PARTS[rid].focus,900);
+  });
+  document.getElementById('drawer').classList.add('open');
+}
+function closeDrawer(){document.getElementById('drawer').classList.remove('open');selected=null;}
+document.getElementById('dclose').onclick=closeDrawer;
+
+/* ---------- 顶栏 / 帮助 / 搜索 ---------- */
+document.getElementById('breset').onclick=()=>{setView('overview');};
+document.getElementById('bhelp').onclick=()=>document.getElementById('help').style.display='flex';
+document.getElementById('hclose').onclick=()=>document.getElementById('help').style.display='none';
+document.getElementById('bwipe').onclick=()=>{visited.clear();saveProg();};
+document.getElementById('search').addEventListener('change',e=>{
+  const q=e.target.value.trim();if(!q)return;
+  const hit=Object.keys(PARTS).find(k=>PARTS[k].title.includes(q)||k===q);
+  if(hit){select(hit);if(PARTS[hit].focus)flyTo(PARTS[hit].focus,900);}
+  e.target.value='';
+});
+
+/* ---------- 启动 ---------- */
+function boot(){
+  buildWorld();
+  const rail=document.getElementById('rail');
+  const zoneColor={overview:'#3cc9de',proc:'#3cc9de',mem:'#3cc9de',paging:'#3cc9de',
+    fs:'#e8b45a',io:'#e8b45a',thread:'#5ad48f',ipc:'#b48cf2',sched:'#e57373',signal:'#e57373',elf:'#6aa8f0'};
+  for(const k in VIEWS){
+    const b=document.createElement('button');
+    b.className='vbtn';b.dataset.v=k;
+    b.innerHTML=`<span class="dot" style="background:${zoneColor[k]}"></span><span>${VIEWS[k].name}</span>`;
+    b.onclick=()=>{stopTour();setView(k);};
+    rail.appendChild(b);
+  }
+  const dl=document.getElementById('parts');
+  for(const k in PARTS){
+    const o=document.createElement('option');o.value=PARTS[k].title;dl.appendChild(o);
+  }
+  document.getElementById('progt').textContent=Object.keys(PARTS).length;
+  saveProg();
+  setView('overview',false);
+  if(visited.size===0)document.getElementById('help').style.display='flex';
+  requestAnimationFrame(frame);
+}
+boot();
+</script>
+</body>
+</html>

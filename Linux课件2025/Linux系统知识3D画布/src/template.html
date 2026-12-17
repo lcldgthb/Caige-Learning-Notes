@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linux 系统编程 · 3D 机制演示</title>
+<style>/*__CSS__*/</style>
+</head>
+<body>
+<canvas id="scene" aria-label="Linux 系统编程 3D 机制演示"></canvas>
+<div id="tags-root"></div>
+
+<header class="topbar">
+  <div class="brand"><span class="mono">Linux</span> 系统编程 · 3D 机制演示</div>
+  <nav id="scene-nav" aria-label="章节"></nav>
+</header>
+
+<section id="step-panel" class="step-panel" aria-label="步骤说明">
+  <div class="sp-head">
+    <span id="sp-scene" class="sp-scene"></span>
+    <span id="sp-count" class="sp-count"></span>
+  </div>
+  <div id="sp-title" class="sp-title"></div>
+  <div id="sp-text" class="sp-text"></div>
+  <div id="sp-dots" class="sp-dots"></div>
+  <div class="sp-ctrls">
+    <button data-act="prev">上一步</button>
+    <button data-act="next">下一步</button>
+    <button data-act="auto">自动播放</button>
+    <button data-act="reset">重置视角</button>
+  </div>
+</section>
+
+<div class="hints">拖拽旋转 · 滚轮缩放 · 右键平移 · ← / → 切换步骤 · 1–8 切换章节 · 空格 自动播放 · R 复位视角</div>
+<div id="boot">正在加载 3D 场景…</div>
+
+<script>/*__JS__*/</script>
+</body>
+</html>

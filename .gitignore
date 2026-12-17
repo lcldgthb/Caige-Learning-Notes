@@ -148,3 +148,6 @@ MySQL/MySQL板书/
 # 网盘挂载标记（本机路径，不入库）
 **/.WeDrive
 
+# 第三方依赖目录（2026-12-17）：node_modules 约1270文件/30MB（exe/wasm/three.js），仅提交源码与构建产物
+**/node_modules/
+
