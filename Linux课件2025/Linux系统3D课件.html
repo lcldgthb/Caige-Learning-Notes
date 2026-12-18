@@ -6,130 +6,160 @@
 <title>Linux 系统 3D 解剖课件</title>
 <style>
 :root{
-  --bg:#0b1519; --bg2:#0e1c22; --panel:#122730; --panel2:#16303a;
-  --line:#1f3d48; --txt:#d9e8ec; --muted:#84a7ae; --dim:#5b7d85;
-  --cyan:#3cc9de; --amber:#e8b45a; --green:#5ad48f; --purple:#b48cf2;
+  /* 色板四槽：canvas 底 / world 世界色 / accent 信号色 / ink 文字；分区色为分类色（同族明度阶） */
+  --bg:#0a141b; --bg2:#0e1d26; --panel:#12262e; --panel2:#1e3d4a;
+  --line:#274a57; --txt:#e6f1f4; --muted:#b7d2d8; --dim:#86a6ae;
+  --cyan:#46d3e6; --amber:#e8b45a; --green:#5ad48f; --purple:#b48cf2;
   --red:#e57373; --blue:#6aa8f0;
+  /* 圆角四档角色值 */
+  --r-shell:18px; --r-card:12px; --r-ctrl:9px; --r-pill:999px;
+  /* 暗色阴影配方：环境影 + 内高光（不用单层纯黑影） */
+  --sh-float:0 18px 44px -18px rgba(2,8,10,.72), inset 0 1px 0 rgba(255,255,255,.06);
+  --font-body:"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+  --font-mono:Consolas,"Cascadia Mono","Microsoft YaHei",monospace;
 }
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--txt);
-  font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;}
+  font-family:var(--font-body);}
 header{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:14px;
-  padding:10px 18px;background:linear-gradient(180deg,#0e2029,#0b1519);
-  border-bottom:1px solid var(--line);height:56px;}
+  padding:10px 18px;background:linear-gradient(180deg,rgba(16,32,40,.94),rgba(10,20,26,.9));
+  border-bottom:1px solid rgba(70,211,230,.16);height:60px;
+  backdrop-filter:blur(10px);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 10px 28px -14px rgba(2,8,10,.8);}
 header .logo{display:flex;align-items:center;gap:10px;min-width:0}
 header .logo svg{flex:0 0 auto}
-header h1{font-size:16px;font-weight:700;letter-spacing:1px;white-space:nowrap}
+header h1{font-size:19px;font-weight:800;letter-spacing:.5px;white-space:nowrap}
 header h1 em{font-style:normal;color:var(--cyan)}
-header .sub{font-size:11px;color:var(--muted);white-space:nowrap}
+header .sub{font-size:11px;color:var(--muted);white-space:nowrap;letter-spacing:.08em}
 header .sp{flex:1}
-.hbtn{background:var(--panel);border:1px solid var(--line);color:var(--txt);
-  padding:6px 13px;border-radius:8px;font-size:12.5px;cursor:pointer;white-space:nowrap;
-  transition:.15s;}
-.hbtn:hover{border-color:var(--cyan);color:var(--cyan)}
+.hbtn{display:inline-flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);color:var(--txt);
+  padding:6px 14px;border-radius:var(--r-pill);font-size:12.5px;cursor:pointer;white-space:nowrap;
+  transition:.15s;box-shadow:inset 0 1px 0 rgba(255,255,255,.05);}
+.hbtn:hover{border-color:var(--cyan);color:var(--cyan);background:rgba(70,211,230,.08)}
 .hbtn.on{background:#0f3641;border-color:var(--cyan);color:var(--cyan)}
+.hbtn svg{width:14px;height:14px;flex:0 0 auto}
 #prog{font-size:12px;color:var(--muted);background:var(--panel);border:1px solid var(--line);
-  padding:6px 12px;border-radius:8px;white-space:nowrap}
+  padding:6px 12px;border-radius:var(--r-pill);white-space:nowrap}
 #prog b{color:var(--green)}
 #search{background:var(--panel);border:1px solid var(--line);color:var(--txt);
-  padding:6px 12px;border-radius:8px;font-size:12.5px;width:170px;outline:none;}
-#search:focus{border-color:var(--cyan)}
-#stage{position:relative;height:calc(100% - 56px);overflow:hidden;}
+  padding:6px 12px;border-radius:var(--r-ctrl);font-size:12.5px;width:170px;outline:none;transition:.15s;}
+#search:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(70,211,230,.15)}
+#modes{display:flex;border:1px solid var(--line);border-radius:var(--r-ctrl);overflow:hidden;flex:0 0 auto;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05);}
+#modes button{display:inline-flex;align-items:center;gap:6px;background:var(--panel);border:none;color:var(--muted);padding:7px 15px;
+  font-size:12.5px;cursor:pointer;transition:.15s;white-space:nowrap;}
+#modes button svg{width:14px;height:14px}
+#modes button.on{background:#0f3641;color:var(--cyan);font-weight:700;
+  box-shadow:inset 0 0 0 1px var(--cyan);}
+#modes button:not(.on):hover{color:var(--txt)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+#stage{position:relative;height:calc(100% - 60px);overflow:hidden;}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
 #cv.drag{cursor:grabbing}
 #cv.pick{cursor:pointer}
 /* 左侧视角栏 */
 #rail{position:absolute;left:12px;top:12px;z-index:20;display:flex;flex-direction:column;gap:6px;}
-.vbtn{display:flex;align-items:center;gap:8px;background:rgba(14,28,34,.88);
-  border:1px solid var(--line);color:var(--muted);padding:7px 12px;border-radius:9px;
-  font-size:12.5px;cursor:pointer;transition:.15s;backdrop-filter:blur(4px);text-align:left;}
-.vbtn:hover{color:var(--txt);border-color:#2c5563}
-.vbtn.on{color:var(--cyan);border-color:var(--cyan);background:rgba(15,54,65,.92)}
+.vbtn{display:flex;align-items:center;gap:8px;background:rgba(14,28,34,.82);
+  border:1px solid var(--line);color:var(--muted);padding:7px 12px;border-radius:var(--r-ctrl);
+  font-size:12.5px;cursor:pointer;transition:.15s;backdrop-filter:blur(6px);text-align:left;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05);}
+.vbtn:hover{color:var(--txt);border-color:#3b6a7a;background:rgba(18,38,46,.9)}
+.vbtn.on{color:var(--cyan);border-color:var(--cyan);background:rgba(15,54,65,.92);font-weight:700;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 14px -4px rgba(70,211,230,.45);}
 .vbtn .dot{width:7px;height:7px;border-radius:50%;flex:0 0 auto}
 /* 图例 */
-#legend{position:absolute;left:12px;bottom:12px;z-index:15;background:rgba(14,28,34,.85);
-  border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:11px;
-  color:var(--muted);line-height:1.9;backdrop-filter:blur(4px);}
+#legend{position:absolute;left:12px;bottom:12px;z-index:15;background:rgba(14,28,34,.82);
+  border:1px solid var(--line);border-radius:var(--r-card);padding:9px 12px;font-size:11px;
+  color:var(--muted);line-height:1.9;backdrop-filter:blur(6px);box-shadow:var(--sh-float);}
 #legend i{display:inline-block;width:16px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
 /* 底部动画栏 */
 #animbar{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:20;
-  display:flex;gap:8px;align-items:center;background:rgba(14,28,34,.9);
-  border:1px solid var(--line);border-radius:12px;padding:8px 12px;backdrop-filter:blur(6px);
-  max-width:82vw;flex-wrap:wrap;justify-content:center;}
-#animbar .lab{font-size:11px;color:var(--dim);margin-right:2px;white-space:nowrap}
-.abtn{background:var(--panel2);border:1px solid #2a4a56;color:var(--txt);padding:6px 12px;
-  border-radius:8px;font-size:12px;cursor:pointer;transition:.15s;white-space:nowrap;}
-.abtn:hover{border-color:var(--amber);color:var(--amber)}
-.abtn.playing{border-color:var(--amber);color:var(--amber);background:#3a2f18}
+  display:flex;gap:8px;align-items:center;background:rgba(14,28,34,.86);
+  border:1px solid var(--line);border-radius:var(--r-card);padding:8px 12px;backdrop-filter:blur(8px);
+  max-width:82vw;flex-wrap:wrap;justify-content:center;box-shadow:var(--sh-float);}
+#animbar .lab{font-size:11px;color:var(--dim);margin-right:2px;white-space:nowrap;letter-spacing:.1em}
+.abtn{display:inline-flex;align-items:center;gap:6px;background:var(--panel2);border:1px solid #417082;color:var(--txt);padding:6px 12px;
+  border-radius:var(--r-pill);font-size:12px;cursor:pointer;transition:.15s;white-space:nowrap;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06);}
+.abtn svg{width:12px;height:12px;flex:0 0 auto}
+.abtn:hover{border-color:var(--amber);color:var(--amber);background:rgba(232,180,90,.1)}
+.abtn.playing{border-color:var(--amber);color:var(--amber);background:#3a2f18;
+  box-shadow:0 0 14px -4px rgba(232,180,90,.5),inset 0 1px 0 rgba(255,255,255,.06);}
 /* 动画解说条 */
 #chip{position:absolute;left:50%;bottom:68px;transform:translateX(-50%);z-index:19;
-  background:rgba(18,39,48,.94);border:1px solid var(--amber);color:#f2dfb6;
-  padding:9px 18px;border-radius:10px;font-size:13px;max-width:70vw;text-align:center;
-  display:none;line-height:1.6;backdrop-filter:blur(4px);}
+  background:rgba(18,39,48,.92);border:1px solid rgba(232,180,90,.7);color:#f2dfb6;
+  padding:9px 18px;border-radius:var(--r-card);font-size:13px;max-width:70vw;text-align:center;
+  display:none;line-height:1.6;backdrop-filter:blur(6px);box-shadow:var(--sh-float);}
 /* 悬停提示 */
-#tip{position:absolute;z-index:25;pointer-events:none;background:rgba(11,21,25,.95);
-  border:1px solid var(--cyan);color:var(--txt);padding:4px 10px;border-radius:7px;
-  font-size:12px;display:none;white-space:nowrap;}
+#tip{position:absolute;z-index:25;pointer-events:none;background:rgba(10,22,28,.94);
+  border:1px solid rgba(70,211,230,.65);color:var(--txt);padding:5px 12px;border-radius:var(--r-pill);
+  font-size:12px;display:none;white-space:nowrap;box-shadow:0 8px 22px -10px rgba(2,8,10,.8);}
 /* 右侧详情抽屉 */
-#drawer{position:absolute;right:0;top:0;bottom:0;width:360px;max-width:92vw;z-index:26;
-  background:rgba(13,26,32,.97);border-left:1px solid var(--line);
+#drawer{position:absolute;right:0;top:0;bottom:0;width:372px;max-width:92vw;z-index:26;
+  background:rgba(12,25,32,.96);border-left:1px solid rgba(70,211,230,.22);
+  border-radius:var(--r-shell) 0 0 var(--r-shell);
   transform:translateX(105%);transition:transform .28s ease;display:flex;flex-direction:column;
-  backdrop-filter:blur(8px);}
+  backdrop-filter:blur(10px);box-shadow:-18px 0 44px -18px rgba(2,8,10,.72),inset 0 1px 0 rgba(255,255,255,.06);}
 #drawer.open{transform:translateX(0)}
-#drawer .dhead{padding:14px 18px 10px;border-bottom:1px solid var(--line);
+#drawer .dhead{padding:16px 18px 12px;border-bottom:1px solid rgba(70,211,230,.18);
+  background:linear-gradient(135deg,rgba(70,211,230,.14),rgba(70,211,230,.02));
+  border-radius:var(--r-shell) 0 0 0;
   display:flex;align-items:flex-start;gap:10px;}
-#drawer .dhead h2{font-size:16px;color:var(--cyan);flex:1;line-height:1.4}
-#drawer .tag{font-size:10.5px;color:var(--bg);background:var(--cyan);border-radius:5px;
-  padding:2px 7px;margin-top:3px;white-space:nowrap;font-weight:700}
+#drawer .dhead h2{font-size:20px;font-weight:800;color:var(--cyan);flex:1;line-height:1.35;letter-spacing:.3px}
+#drawer .tag{font-size:10.5px;color:#06272e;background:var(--cyan);border-radius:var(--r-pill);
+  padding:3px 9px;margin-top:4px;white-space:nowrap;font-weight:700}
 #dclose{background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer;line-height:1;}
 #dclose:hover{color:var(--red)}
-#dbody{flex:1;overflow-y:auto;padding:14px 18px 20px;font-size:13px;line-height:1.75;}
+#dbody{flex:1;overflow-y:auto;padding:14px 18px 20px;font-size:13.5px;line-height:1.8;}
 #dbody::-webkit-scrollbar{width:8px}
 #dbody::-webkit-scrollbar-thumb{background:#24444f;border-radius:4px}
-#dbody .ess{background:var(--panel);border-left:3px solid var(--cyan);padding:9px 12px;
-  border-radius:0 8px 8px 0;margin-bottom:12px;color:#eaf4f6;}
-#dbody h3{font-size:12px;color:var(--amber);margin:13px 0 6px;letter-spacing:1px;}
+#dbody .ess{background:rgba(70,211,230,.08);border:1px solid rgba(70,211,230,.35);padding:10px 13px;
+  border-radius:var(--r-card);margin-bottom:12px;color:#eaf4f6;}
+#dbody h3{font-size:12px;color:var(--amber);margin:14px 0 6px;letter-spacing:.14em;font-weight:700;}
 #dbody ul{padding-left:18px;color:#c3d8dd}
 #dbody li{margin-bottom:4px}
-#dbody code{background:#0a1418;border:1px solid var(--line);border-radius:4px;
-  padding:1px 6px;font-family:Consolas,monospace;font-size:12px;color:#9fd8e4;}
-#dbody pre{background:#0a1418;border:1px solid var(--line);border-radius:8px;
-  padding:10px 12px;overflow-x:auto;margin:6px 0;font-family:Consolas,monospace;
-  font-size:12px;line-height:1.6;color:#bfe3ec;}
-#dbody .exam{background:#2b2416;border:1px solid #4a3d1f;border-radius:8px;
+#dbody code{background:#0a171d;border:1px solid var(--line);border-radius:6px;
+  padding:1px 6px;font-family:var(--font-mono);font-size:12px;color:#9fd8e4;}
+#dbody pre{background:#0a171d;border:1px solid var(--line);border-radius:var(--r-ctrl);
+  padding:10px 12px;overflow-x:auto;margin:6px 0;font-family:var(--font-mono);
+  font-size:12px;line-height:1.65;color:#bfe3ec;box-shadow:inset 0 1px 0 rgba(255,255,255,.04);}
+#dbody .exam{background:rgba(232,180,90,.09);border:1px solid rgba(232,180,90,.4);border-radius:var(--r-ctrl);
   padding:8px 12px;color:#ecd9a8;font-size:12.5px;margin-top:6px;}
 #dbody .rel{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px}
 #dbody .rel button{background:var(--panel);border:1px solid var(--line);color:var(--muted);
-  border-radius:6px;padding:3px 9px;font-size:11.5px;cursor:pointer;}
-#dbody .rel button:hover{color:var(--cyan);border-color:var(--cyan)}
+  border-radius:var(--r-pill);padding:4px 11px;font-size:11.5px;cursor:pointer;transition:.15s;}
+#dbody .rel button:hover{color:var(--cyan);border-color:var(--cyan);background:rgba(70,211,230,.08)}
 #dbody .note{color:var(--dim);font-size:11.5px;margin-top:10px}
 /* 导览框 */
 #tour{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:24;width:560px;
-  max-width:90vw;background:rgba(13,26,32,.96);border:1px solid var(--purple);
-  border-radius:12px;padding:12px 16px;display:none;backdrop-filter:blur(6px);}
+  max-width:90vw;background:rgba(13,26,32,.94);border:1px solid rgba(180,140,242,.55);
+  border-radius:var(--r-shell);padding:14px 18px;display:none;backdrop-filter:blur(8px);
+  box-shadow:var(--sh-float),0 0 24px -10px rgba(180,140,242,.4);}
 #tour .thead{display:flex;align-items:center;gap:10px;margin-bottom:6px}
-#tour .thead b{color:var(--purple);font-size:13px;flex:1}
-#tour .thead span{font-size:11px;color:var(--dim)}
-#tour p{font-size:13px;line-height:1.7;color:#dbe9ed}
-#tour .tctl{display:flex;gap:8px;margin-top:9px;justify-content:flex-end}
-#tour .tctl button{background:var(--panel2);border:1px solid #2a4a56;color:var(--txt);
-  padding:5px 14px;border-radius:7px;font-size:12px;cursor:pointer;}
-#tour .tctl button:hover{border-color:var(--purple);color:var(--purple)}
+#tour .thead b{color:var(--purple);font-size:15px;font-weight:800;flex:1;letter-spacing:.3px}
+#tour .thead span{font-size:11px;color:var(--dim);letter-spacing:.1em}
+#tour p{font-size:13.5px;line-height:1.75;color:#dbe9ed}
+#tour .tctl{display:flex;gap:8px;margin-top:10px;justify-content:flex-end}
+#tour .tctl button{background:var(--panel2);border:1px solid #417082;color:var(--txt);
+  padding:6px 16px;border-radius:var(--r-pill);font-size:12px;cursor:pointer;transition:.15s;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06);}
+#tour .tctl button:hover{border-color:var(--purple);color:var(--purple);background:rgba(180,140,242,.1)}
 #tour .tctl .exit{color:var(--dim)}
 /* 帮助弹窗 */
-#help{position:absolute;inset:0;z-index:40;background:rgba(5,10,12,.7);display:none;
-  align-items:center;justify-content:center;backdrop-filter:blur(3px);}
-#help .card{width:520px;max-width:92vw;max-height:84vh;overflow-y:auto;background:var(--bg2);
-  border:1px solid var(--line);border-radius:14px;padding:22px 26px;}
-#help h2{font-size:16px;color:var(--cyan);margin-bottom:12px}
+#help{position:absolute;inset:0;z-index:40;background:rgba(4,9,12,.72);display:none;
+  align-items:center;justify-content:center;backdrop-filter:blur(4px);}
+#help .card{width:540px;max-width:92vw;max-height:84vh;overflow-y:auto;background:var(--bg2);
+  border:1px solid rgba(70,211,230,.25);border-radius:var(--r-shell);padding:24px 28px;
+  box-shadow:var(--sh-float),0 30px 80px -30px rgba(2,8,10,.9);}
+#help h2{font-size:20px;font-weight:800;color:var(--cyan);margin-bottom:14px;letter-spacing:.3px}
 #help table{width:100%;border-collapse:collapse;font-size:12.5px;margin-bottom:12px}
-#help td{padding:6px 8px;border-bottom:1px solid var(--line);color:#c3d8dd}
-#help td:first-child{color:var(--amber);white-space:nowrap;width:130px}
-#help .hrow{display:flex;gap:10px;justify-content:flex-end;margin-top:8px}
+#help td{padding:7px 8px;border-bottom:1px solid rgba(70,211,230,.12);color:#c3d8dd}
+#help td:first-child{color:var(--amber);white-space:nowrap;width:130px;font-weight:700}
+#help .hrow{display:flex;gap:10px;justify-content:flex-end;margin-top:10px}
 #help button{background:var(--panel);border:1px solid var(--line);color:var(--txt);
-  padding:6px 16px;border-radius:8px;font-size:12.5px;cursor:pointer;}
-#help button:hover{border-color:var(--cyan);color:var(--cyan)}
+  padding:7px 18px;border-radius:var(--r-pill);font-size:12.5px;cursor:pointer;transition:.15s;}
+#help button:hover{border-color:var(--cyan);color:var(--cyan);background:rgba(70,211,230,.08)}
 #help .warn{color:var(--red)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media (max-width:900px){
   header .sub{display:none}
   #search{width:110px}
@@ -143,8 +173,8 @@ header .sp{flex:1}
 <header>
   <div class="logo">
     <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
-      <path d="M12 2L21 7v10l-9 5-9-5V7l9-5z" stroke="#3cc9de" stroke-width="1.6" fill="rgba(60,201,222,.08)"/>
-      <path d="M12 2v10m0 0l9-5m-9 5L3 7m9 5v10" stroke="#3cc9de" stroke-width="1.1" opacity=".65"/>
+      <path d="M12 2L21 7v10l-9 5-9-5V7l9-5z" stroke="#46d3e6" stroke-width="1.6" fill="rgba(70,211,230,.08)"/>
+      <path d="M12 2v10m0 0l9-5m-9 5L3 7m9 5v10" stroke="#46d3e6" stroke-width="1.1" opacity=".65"/>
     </svg>
     <div>
       <h1>Linux 系统 <em>3D 解剖</em>课件</h1>
@@ -155,15 +185,18 @@ header .sp{flex:1}
   <span id="prog"><span>已探索 <b id="progn">0</b> / <span id="progt">0</span></span></span>
   <input id="search" list="parts" placeholder="搜索部件，如 inode…" autocomplete="off">
   <datalist id="parts"></datalist>
-  <button class="hbtn" id="btour">▶ 一生导览</button>
-  <button class="hbtn" id="breset">⟲ 重置视角</button>
-  <button class="hbtn" id="bhelp">?</button>
+  <div id="modes">
+    <button id="mfree" class="on"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216ZM172.42,72.84l-64,32a8.05,8.05,0,0,0-3.58,3.58l-32,64A8,8,0,0,0,80,184a8.1,8.1,0,0,0,3.58-.84l64-32a8.05,8.05,0,0,0,3.58-3.58l32-64a8,8,0,0,0-10.74-10.74ZM138,138,97.89,158.11,118,118l40.15-20.07Z"/></svg><span>自由探索</span></button>
+    <button id="mtour"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M200,168a32.06,32.06,0,0,0-31,24H72a32,32,0,0,1,0-64h96a40,40,0,0,0,0-80H72a8,8,0,0,0,0,16h96a24,24,0,0,1,0,48H72a48,48,0,0,0,0,96h97a32,32,0,1,0,31-40Zm0,48a16,16,0,1,1,16-16A16,16,0,0,1,200,216Z"/></svg><span>一生导览</span></button>
+  </div>
+  <button class="hbtn" id="breset"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224,128a96,96,0,0,1-94.71,96H128A95.38,95.38,0,0,1,62.1,197.8a8,8,0,0,1,11-11.63A80,80,0,1,0,71.43,71.39a3.07,3.07,0,0,1-.26.25L44.59,96H72a8,8,0,0,1,0,16H24a8,8,0,0,1-8-8V56a8,8,0,0,1,16,0V85.8L60.25,60A96,96,0,0,1,224,128Z"/></svg><span>重置视角</span></button>
+  <button class="hbtn" id="bhelp" aria-label="操作说明"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M140,180a12,12,0,1,1-12-12A12,12,0,0,1,140,180ZM128,72c-22.06,0-40,16.15-40,36v4a8,8,0,0,0,16,0v-4c0-11,10.77-20,24-20s24,9,24,20-10.77,20-24,20a8,8,0,0,0-8,8v8a8,8,0,0,0,16,0v-.72c18.24-3.35,32-17.9,32-35.28C168,88.15,150.06,72,128,72Zm104,56A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg></button>
 </header>
 <div id="stage">
   <canvas id="cv"></canvas>
   <div id="rail"></div>
   <div id="legend">
-    <div><i style="background:#3cc9de"></i><span>内存引用（mm / 页表）</span></div>
+    <div><i style="background:#46d3e6"></i><span>内存引用（mm / 页表）</span></div>
     <div><i style="background:#e8b45a"></i><span>文件引用（fd → inode）</span></div>
     <div><i style="background:#5ad48f"></i><span>线程共享</span></div>
     <div><i style="background:#b48cf2"></i><span>进程间通信</span></div>
@@ -192,11 +225,11 @@ header .sp{flex:1}
         <tr><td><span>左键拖拽</span></td><td><span>旋转整个 3D 世界</span></td></tr>
         <tr><td><span>滚轮 / 双指捏合</span></td><td><span>缩放（拉近看细节，拉远看全局）</span></td></tr>
         <tr><td><span>右键 / Shift+拖拽</span></td><td><span>平移视角</span></td></tr>
-        <tr><td><span>单击部件</span></td><td><span>打开右侧详解卡（本质 / 结构 / API / 易考点）</span></td></tr>
-        <tr><td><span>双击部件</span></td><td><span>相机飞到该部件特写</span></td></tr>
+        <tr><td><span>单击部件</span></td><td><span>就地展开 / 收起该分支：成员行与连线只在展开后出现，画面默认只留骨架</span></td></tr>
+        <tr><td><span>双击 / 右键部件</span></td><td><span>打开右侧知识详解卡（本质 / 结构 / API / 易考点）并飞近特写</span></td></tr>
         <tr><td><span>左侧视角栏</span></td><td><span>一键切换到 进程 / 内存 / 页表 / 文件系统 等视角</span></td></tr>
         <tr><td><span>底部动画按钮</span></td><td><span>演示 fork、管道数据流、地址翻译、线程创建等机制</span></td></tr>
-        <tr><td><span>▶ 一生导览</span></td><td><span>沿“一个程序的一生”自动巡游 10 站讲解</span></td></tr>
+        <tr><td><span>顶部模式切换</span></td><td><span>「自由探索」：视角栏 + 动画按钮 + 搜索全开；「一生导览」：隐藏工具栏，沿程序一生自动巡游 11 站</span></td></tr>
         <tr><td><span>Esc</span></td><td><span>关闭详情 / 退出导览</span></td></tr>
       </table>
       <p style="font-size:12px;color:var(--muted);line-height:1.7">
@@ -277,7 +310,7 @@ function proj(p){
   return {x:W/2+x1*s,y:H/2-y2*s,s,z:d};
 }
 /* 深度雾化 */
-function fog(z){return clamp(1-(z-55)/95,0.12,1);}
+function fog(z){return clamp(1-(z-60)/150,0.4,1);}
 
 /* ---------- 渲染图元 ---------- */
 let ITEMS=[],PICKS=[];
@@ -320,21 +353,44 @@ function box(id,c,w,h,d,color,o={}){
   const cp=camPos();
   const glow=S.glow[id]||0;
   const sel=(selected===id||hovered===id);
+  /* 接触影：地面软椭圆，色相跟随底色而非纯黑 */
+  const gp=proj(V(c.x,0.03,c.z));
+  if(gp&&c.y-hh>0.05){
+    const rx=Math.max(w,d)*gp.s*0.62,ry=rx*0.30;
+    push(gp.z+45,()=>{
+      const sg=ctx.createRadialGradient(gp.x,gp.y,0,gp.x,gp.y,rx);
+      sg.addColorStop(0,`rgba(3,9,12,${0.40*alpha*fog(gp.z)})`);
+      sg.addColorStop(1,'rgba(3,9,12,0)');
+      ctx.save();ctx.translate(gp.x,gp.y);ctx.scale(1,ry/rx);ctx.translate(-gp.x,-gp.y);
+      ctx.beginPath();ctx.arc(gp.x,gp.y,rx,0,7);ctx.fillStyle=sg;ctx.fill();ctx.restore();
+    });
+  }
   for(const [a,b,c2,d2,n] of faces){
     const fc=mul(add(add(vs[a],vs[b]),add(vs[c2],vs[d2])),0.25);
     if(dot(n,sub(cp,fc))<=0)continue;
     const z=(ps[a].z+ps[b].z+ps[c2].z+ps[d2].z)/4;
-    const k=0.55+0.5*Math.max(0,dot(n,LIGHT));
+    const k=0.78+0.5*Math.max(0,dot(n,LIGHT))+(n.y>0.9?0.14:0);
     const fa=alpha*fog(z);
     push(z,()=>{
       ctx.beginPath();
       ctx.moveTo(ps[a].x,ps[a].y);ctx.lineTo(ps[b].x,ps[b].y);
       ctx.lineTo(ps[c2].x,ps[c2].y);ctx.lineTo(ps[d2].x,ps[d2].y);ctx.closePath();
-      ctx.fillStyle=shade(color,k,fa*(o.fillAlpha??0.92));
-      ctx.fill();
-      ctx.strokeStyle=(sel||glow>0)?rgba(o.glowColor||'#3cc9de',fa*clamp(0.55+glow,0,1)):shade(color,1.35,fa*0.55);
-      ctx.lineWidth=(sel||glow>0)?1.6:1;
-      ctx.stroke();
+      /* 面内竖直渐变：上亮下暗，塑造体积 */
+      let ti=a,bi=a;
+      for(const idx of [a,b,c2,d2]){if(ps[idx].y<ps[ti].y)ti=idx;if(ps[idx].y>ps[bi].y)bi=idx;}
+      const fill=fa*(o.fillAlpha??0.97);
+      const fg=ctx.createLinearGradient(ps[ti].x,ps[ti].y,ps[bi].x,ps[bi].y);
+      fg.addColorStop(0,shade(color,k*1.16,fill));
+      fg.addColorStop(1,shade(color,k*0.74,fill));
+      ctx.fillStyle=fg;ctx.fill();
+      if(sel||glow>0){
+        ctx.save();ctx.shadowColor=o.glowColor||'#46d3e6';ctx.shadowBlur=10*clamp(glow+0.4,0,1.4);
+        ctx.strokeStyle=rgba(o.glowColor||'#46d3e6',fa*clamp(0.6+glow,0,1));
+        ctx.lineWidth=1.8;ctx.stroke();ctx.restore();
+      }else{
+        ctx.strokeStyle=shade(color,2.0,fa*0.9);ctx.lineWidth=1.25;ctx.stroke();
+      }
+      if(n.y>0.9){ctx.strokeStyle=`rgba(255,255,255,${0.10*fa})`;ctx.lineWidth=1;ctx.stroke();}
     });
   }
   if(id)pick(id,hull(ps.map(p=>({x:p.x,y:p.y}))),(ps[0].z+ps[6].z)/2);
@@ -362,9 +418,9 @@ function panel(def){
     if(facing){
       def.draw(ctx,fa,sel||glow>0);
     }else{
-      ctx.fillStyle=rgba('#0e1c22',fa*0.9);
-      ctx.fillRect(0,0,lw,lh);
-      ctx.strokeStyle=rgba('#1f3d48',fa);ctx.strokeRect(0,0,lw,lh);
+      rr(ctx,0.75,0.75,lw-1.5,lh-1.5,10);
+      ctx.fillStyle=rgba('#0e1c22',fa*0.9);ctx.fill();
+      ctx.strokeStyle=rgba('#2c5261',fa);ctx.lineWidth=1.2;ctx.stroke();
     }
     ctx.restore();
   });
@@ -383,33 +439,50 @@ function panel(def){
   pick(id,[{x:p00.x,y:p00.y},{x:p10.x,y:p10.y},{x:p11.x,y:p11.y},{x:p01.x,y:p01.y}],z);
 }
 
+/* 圆角矩形路径（面板纹理 / 药丸标签共用） */
+function rr(g,x,y,w,h,r){
+  r=Math.min(r,w/2,h/2);
+  g.beginPath();g.moveTo(x+r,y);
+  g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);
+  g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();
+}
 /* 卡片绘制助手：标题 + 行 */
 function cardDraw(title,rows,accent){
   return function(g,fa,hot){
-    const lw=this.lw,lh=this.lh;
-    g.fillStyle=rgba('#10222a',fa*0.96);
-    g.fillRect(0,0,lw,lh);
-    g.strokeStyle=hot?rgba(accent,fa):rgba('#2a4a56',fa);
-    g.lineWidth=hot?3:1.5;
-    g.strokeRect(1,1,lw-2,lh-2);
-    g.fillStyle=rgba(accent,fa*0.16);
-    g.fillRect(0,0,lw,34);
-    g.fillStyle=rgba(accent,fa);
-    g.font='bold 15px "Microsoft YaHei",sans-serif';
+    const lw=this.lw,lh=this.lh,R=10;
+    /* 底：竖直渐变 + 圆角 */
+    const bg=g.createLinearGradient(0,0,0,lh);
+    bg.addColorStop(0,rgba('#152e39',fa*0.97));
+    bg.addColorStop(1,rgba('#0e2029',fa*0.97));
+    rr(g,0.75,0.75,lw-1.5,lh-1.5,R);
+    g.fillStyle=bg;g.fill();
+    if(hot){g.save();g.shadowColor=accent;g.shadowBlur=14;
+      g.strokeStyle=rgba(accent,fa);g.lineWidth=2.2;g.stroke();g.restore();}
+    else{g.strokeStyle=rgba('#3e6e80',fa*0.95);g.lineWidth=1.4;g.stroke();}
+    /* 标题栏：分类色横向渐变 + 下缘亮线 + 顶部内高光 */
+    g.save();rr(g,0.75,0.75,lw-1.5,lh-1.5,R);g.clip();
+    const hg=g.createLinearGradient(0,0,lw,0);
+    hg.addColorStop(0,rgba(accent,fa*0.30));hg.addColorStop(1,rgba(accent,fa*0.08));
+    g.fillStyle=hg;g.fillRect(0,0,lw,34);
+    g.fillStyle=rgba(accent,fa*0.85);g.fillRect(0,33,lw,1.6);
+    g.fillStyle=`rgba(255,255,255,${0.07*fa})`;g.fillRect(0,1,lw,1);
+    g.restore();
+    g.fillStyle=rgba('#eaf6f9',fa);
+    g.font='bold 15px "Segoe UI","Microsoft YaHei",sans-serif';
     g.fillText(title,12,23);
     let y=34;
     const rh=(lh-34)/rows.length;
-    g.font='12.5px "Microsoft YaHei",sans-serif';
-    for(const r of rows){
-      g.strokeStyle=rgba('#1f3d48',fa*0.8);
-      g.lineWidth=1;
-      g.beginPath();g.moveTo(0,y);g.lineTo(lw,y);g.stroke();
-      g.fillStyle=rgba('#d9e8ec',fa);
-      g.font='bold 12.5px Consolas,"Microsoft YaHei",monospace';
+    for(let i=0;i<rows.length;i++){
+      const r=rows[i];
+      if(i%2===1){g.fillStyle=`rgba(255,255,255,${0.028*fa})`;g.fillRect(1,y,lw-2,rh);}
+      g.strokeStyle=rgba('#2c5261',fa*0.6);g.lineWidth=1;
+      g.beginPath();g.moveTo(6,y);g.lineTo(lw-6,y);g.stroke();
+      g.fillStyle=rgba('#e8f4f8',fa);
+      g.font='bold 13px Consolas,"Microsoft YaHei",monospace';
       g.fillText(r.label,12,y+rh*0.42);
       if(r.sub){
-        g.fillStyle=rgba('#84a7ae',fa);
-        g.font='11px "Microsoft YaHei",sans-serif';
+        g.fillStyle=rgba('#b7d2d8',fa);
+        g.font='11px "Segoe UI","Microsoft YaHei",sans-serif';
         g.fillText(r.sub,12,y+rh*0.82);
       }
       y+=rh;
@@ -435,11 +508,17 @@ function line3(a,b,o={}){
   const hot=o.hot||(hovered&&o.from&&(o.from===hovered||o.to===hovered))||
             (selected&&o.from&&(o.from===selected||o.to===selected));
   push(z,()=>{
+    const col=o.color||'#46d3e6',col2=o.color2||col;
+    const lg=ctx.createLinearGradient(pa.x,pa.y,pb.x,pb.y);
+    lg.addColorStop(0,rgba(col,fa*(hot?1:0.8)));
+    lg.addColorStop(1,rgba(col2,fa*(hot?1:0.55)));
     ctx.beginPath();ctx.moveTo(pa.x,pa.y);ctx.lineTo(pb.x,pb.y);
-    ctx.strokeStyle=rgba(o.color||'#3cc9de',fa*(hot?0.95:0.4));
-    ctx.lineWidth=(hot?2.4:1.3)*clamp((pa.s+pb.s)/2*0.028,0.5,2);
+    ctx.strokeStyle=lg;
+    ctx.lineWidth=(hot?2.8:1.8)*clamp((pa.s+pb.s)/2*0.028,0.5,2);
+    if(hot){ctx.save();ctx.shadowColor=col;ctx.shadowBlur=8;}
     if(o.dash)ctx.setLineDash([6,5]);
     ctx.stroke();ctx.setLineDash([]);
+    if(hot)ctx.restore();
     if(o.arrow){
       const ang=Math.atan2(pb.y-pa.y,pb.x-pa.x),sz=6*clamp(pb.s*0.02,0.6,1.8);
       ctx.beginPath();
@@ -447,7 +526,7 @@ function line3(a,b,o={}){
       ctx.lineTo(pb.x-sz*Math.cos(ang-0.42),pb.y-sz*Math.sin(ang-0.42));
       ctx.lineTo(pb.x-sz*Math.cos(ang+0.42),pb.y-sz*Math.sin(ang+0.42));
       ctx.closePath();
-      ctx.fillStyle=rgba(o.color||'#3cc9de',fa*(hot?1:0.6));
+      ctx.fillStyle=rgba(col2,fa*(hot?1:0.8));
       ctx.fill();
     }
   });
@@ -478,23 +557,29 @@ function label(p,text,o={}){
   const q=proj(p);if(!q)return;
   const alpha=(o.alpha??1)*zoneAlpha(o.zone);
   if(alpha<=0.02)return;
-  const size=(o.size??13)*clamp(q.s*0.028,0.45,1.6);
-  if(size<7&&!o.important)return;
+  let size=(o.size??13)*clamp(q.s*0.028,0.55,1.7);
+  /* 可读性下限：区域标题 ≥12.5px，药丸名称 ≥9.5px（总览远距离也认得出） */
+  if(o.important)size=Math.max(size,12.5);
+  else if(o.bg)size=Math.max(size,9.5);
+  if(size<8&&!o.important)return;
   const fa=alpha*fog(q.z)*(o.dim?0.6:1);
   push(q.z-0.02,()=>{
-    ctx.font=`${o.bold?'bold ':''}${size}px "Microsoft YaHei",sans-serif`;
+    ctx.font=`${o.bold?'bold ':''}${size}px "Segoe UI","Microsoft YaHei",sans-serif`;
     const w=ctx.measureText(text).width;
     const x=q.x-w/2,y=q.y;
     if(o.bg){
-      ctx.fillStyle=rgba('#0b1519',fa*0.85);
-      ctx.fillRect(x-5,y-size,w+10,size+7);
-      ctx.strokeStyle=rgba(o.color||'#84a7ae',fa*0.5);
-      ctx.strokeRect(x-5,y-size,w+10,size+7);
+      rr(ctx,x-7,y-size-3,w+14,size+10,(size+10)/2);
+      ctx.fillStyle=rgba('#0a161c',fa*0.88);ctx.fill();
+      ctx.strokeStyle=rgba(o.color||'#b7d2d8',fa*0.55);ctx.lineWidth=1;ctx.stroke();
     }
-    ctx.fillStyle=rgba(o.color||'#84a7ae',fa);
+    ctx.fillStyle=rgba(o.color||'#b7d2d8',fa);
     ctx.fillText(text,x,y);
+    if(o.important){
+      ctx.fillStyle=rgba(o.color||'#46d3e6',fa*0.75);
+      ctx.fillRect(x,y+4,w,2);
+    }
     if(o.id){
-      pick(o.id,[{x:x-5,y:y-size},{x:x+w+5,y:y-size},{x:x+w+5,y:y+7},{x:x-5,y:y+7}],q.z-0.03);
+      pick(o.id,[{x:x-7,y:y-size-3},{x:x+w+7,y:y-size-3},{x:x+w+7,y:y+7},{x:x-7,y:y+7}],q.z-0.03);
     }
   });
 }
@@ -512,6 +597,28 @@ function resetS(){
   S.pgdHi=-1;S.ptHi=-1;S.frameHi=-1;S.pendingBit=0;
   S.schedSwap=0;S.pipeFill=0.35;S.elfLoad=0;S.cowMarks=0;
 }
+
+/* ---------- 分支展开状态（点击展开 / 再点收起） ---------- */
+const EXt={pcb:0,mem:0,mm:0,paging:0,files:0,disk:0,inode:0,ipc:0,b:0,thread:0,sched:0,elf:0};
+const EXa={...EXt};
+const PID2GROUP={pcb:'pcb',pcb_pid:'pcb',pcb_state:'pcb',pcb_prio:'pcb',pcb_mm:'pcb',pcb_files:'pcb',
+ pcb_signal:'pcb',pcb_parent:'pcb',pcb_thread:'pcb',pcb_stack:'pcb',pcb_child:'pcb',mode:'pcb',sigsrc:'pcb',
+ seg_text:'mem',seg_data:'mem',seg_bss:'mem',seg_heap:'mem',seg_mmap:'mem',seg_stack:'mem',
+ seg_kernel:'mem',seg_reserved:'mem',mm:'mm',vma:'mm',
+ pgd:'paging',pt:'paging',frames:'paging',frame_code:'paging',frame_shm:'paging',
+ files:'files',fd0:'files',fd1:'files',fd2:'files',fd3:'files',file_tty:'files',file_disk:'files',fops:'files',
+ disk:'disk',blockgroup:'disk',sb:'disk',gdt:'disk',bbitmap:'disk',ibitmap:'disk',itable:'disk',dblocks:'disk',
+ inode:'inode',hardlink:'inode',softlink:'inode',dir:'inode',
+ pipe:'ipc',fifo:'ipc',pcb_b:'b',pgd_b:'b',shm:'b',
+ lwp1:'thread',lwp2:'thread',tstack1:'thread',tstack2:'thread',
+ cpu:'sched',runqueue:'sched',elf:'elf',elfview:'elf',dynlib:'elf'};
+const VIEW_EX={overview:[],proc:['pcb'],mem:['mem','mm'],paging:['paging','mm'],
+ fs:['disk','inode','files'],io:['files'],thread:['thread','mm'],ipc:['ipc','b','paging'],
+ sched:['sched'],signal:['pcb'],elf:['elf','mem']};
+const ANIM_EX={load:['elf','mem'],heap:['mem','mm'],fork:['pcb'],sched:['sched'],dup2:['files'],
+ pipe:['ipc'],translate:['paging','mm'],shm:['ipc','b','paging'],thread:['thread','mm'],signal:['pcb']};
+function toggleGroup(g){if(g in EXt)EXt[g]=EXt[g]?0:1;}
+function expandGroups(list){for(const g of list)EXt[g]=1;}
 
 /* ---------- 视角 / 分区聚焦 ---------- */
 let view='overview',hovered=null,selected=null;
@@ -532,11 +639,13 @@ function zoneAlpha(z){
   if(!z)return 1;
   const zs=VIEWS[view].zones;
   if(!zs)return 1;
-  return zs.includes(z)?1:0.16;
+  return zs.includes(z)?1:0.32;
 }
 function setView(v,fly=true){
   view=v;
   document.querySelectorAll('.vbtn').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  for(const k in EXt)EXt[k]=0;
+  expandGroups(VIEW_EX[v]||[]);
   buildAnimBar();
   if(fly)flyTo(VIEWS[v].cam);
   stopAnim();
@@ -847,16 +956,16 @@ function buildWorld(){
     {id:'pcb_parent',label:'parent / children',sub:'父子进程链表'},
     {id:'pcb_thread',label:'thread (上下文)',sub:'切换时保存/恢复的寄存器'},
     {id:'pcb_stack',label:'内核栈 / current',sub:'esp & ~(8K-1) 定位当前PCB'}
-  ],'#3cc9de');
+  ],'#46d3e6');
   /* 内核态/用户态小牌 */
   WD.mode={id:'mode',zone:'proc',O:V(-3.2,2.7,4),u:V(6.4,0,0),v:V(0,-1.9,0),lw:320,lh:95,
     rows:[{id:'mode',x:2,y:2,w:316,h:91}],
     draw(g,fa,hot){
-      g.fillStyle=rgba('#10222a',fa*0.95);g.fillRect(0,0,320,95);
-      g.strokeStyle=hot?rgba('#e57373',fa):rgba('#2a4a56',fa);g.lineWidth=hot?3:1.5;g.strokeRect(1,1,318,93);
+      g.fillStyle=rgba('#17323d',fa*0.95);g.fillRect(0,0,320,95);
+      g.strokeStyle=hot?rgba('#e57373',fa):rgba('#417082',fa);g.lineWidth=hot?3:1.5;g.strokeRect(1,1,318,93);
       g.fillStyle=rgba('#e57373',fa);g.font='bold 16px "Microsoft YaHei"';
       g.fillText('ring3 用户态 ⇄ ring0 内核态',16,38);
-      g.fillStyle=rgba('#84a7ae',fa);g.font='12px "Microsoft YaHei"';
+      g.fillStyle=rgba('#a9c7ce',fa);g.font='12px "Microsoft YaHei"';
       g.fillText('系统调用 / 中断 / 异常 陷入内核 · 页表不换',16,68);
     }};
   /* 进程B */
@@ -872,7 +981,7 @@ function buildWorld(){
     {id:'pcb_child',label:'fork 返回值 = 0',sub:'一次调用，两次返回'},
     {id:'pcb_child',label:'mm: 复制页表',sub:'物理页共享 · 写时拷贝'},
     {id:'pcb_child',label:'files: 共享 file',sub:'文件偏移量也共享'}
-  ],'#3cc9de');
+  ],'#46d3e6');
   /* 线程 */
   const lwpRows=n=>[
     {id:'lwp'+n,label:'pid: 200'+n+' (LWP)',sub:'内核眼中的轻量级进程'},
@@ -899,28 +1008,28 @@ function buildWorld(){
     {id:'seg_stack',label:'start_stack',sub:'栈顶'},
     {id:'mm',label:'arg_start ~ env_end',sub:'命令行参数与环境变量区'},
     {id:'lwp1',label:'mm_users / mm_count',sub:'多少线程共享 / 引用计数'}
-  ],'#3cc9de');
+  ],'#46d3e6');
   /* 页目录 / 页表面板 */
   function tablePanel(id,zone,O,title,hi){
     return {id,zone,O,u:V(5,0,0),v:V(0,-6.5,0),lw:250,lh:325,
       rows:[{id,x:2,y:2,w:246,h:321}],
       draw(g,fa,hot){
-        g.fillStyle=rgba('#10222a',fa*0.96);g.fillRect(0,0,250,325);
-        g.strokeStyle=hot?rgba('#3cc9de',fa):rgba('#2a4a56',fa);g.lineWidth=hot?3:1.5;g.strokeRect(1,1,248,323);
-        g.fillStyle=rgba('#3cc9de',fa*0.16);g.fillRect(0,0,250,32);
-        g.fillStyle=rgba('#3cc9de',fa);g.font='bold 14px "Microsoft YaHei"';g.fillText(title,10,22);
+        g.fillStyle=rgba('#17323d',fa*0.96);g.fillRect(0,0,250,325);
+        g.strokeStyle=hot?rgba('#46d3e6',fa):rgba('#417082',fa);g.lineWidth=hot?3:1.5;g.strokeRect(1,1,248,323);
+        g.fillStyle=rgba('#46d3e6',fa*0.26);g.fillRect(0,0,250,32);
+        g.fillStyle=rgba('#46d3e6',fa);g.font='bold 14px "Microsoft YaHei"';g.fillText(title,10,22);
         const hiIdx=hi();
         for(let i=0;i<16;i++){
           const y=40+i*17;
           const on=i===hiIdx;
-          g.fillStyle=on?rgba('#e8b45a',fa*0.9):rgba('#16303a',fa);
+          g.fillStyle=on?rgba('#e8b45a',fa*0.9):rgba('#1e3d4a',fa);
           g.fillRect(56,y,150,14);
-          g.strokeStyle=rgba('#2a4a56',fa);g.strokeRect(56,y,150,14);
-          g.fillStyle=rgba('#84a7ae',fa);g.font='10px Consolas';
+          g.strokeStyle=rgba('#417082',fa);g.strokeRect(56,y,150,14);
+          g.fillStyle=rgba('#a9c7ce',fa);g.font='10px Consolas';
           g.fillText(String(i*64),14,y+11);
           if(on){g.fillStyle=rgba('#0b1519',fa);g.font='bold 10px Consolas';g.fillText('→ 下一级/页框',66,y+11);}
         }
-        g.fillStyle=rgba('#5b7d85',fa);g.font='10px "Microsoft YaHei"';
+        g.fillStyle=rgba('#7fa0a9',fa);g.font='10px "Microsoft YaHei"';
         g.fillText('1024 项（示意压缩为16行）',56,318);
       }};
   }
@@ -932,15 +1041,15 @@ function buildWorld(){
     const idx=r*6+c;
     FRAMES.push({p:V(47.5+c*1.9,2+r*1.9,11),
       id:idx===13?'frame_code':(idx===4?'frame_shm':'frames'),
-      color:idx===13?'#3cc9de':(idx===4?'#b48cf2':'#2a4a56')});
+      color:idx===13?'#46d3e6':(idx===4?'#b48cf2':'#417082')});
   }
   /* runqueue */
   WD.rq={id:'runqueue',zone:'sched',O:V(-35,10.5,12),u:V(12,0,0),v:V(0,-7.2,0),lw:480,lh:288,
     rows:[{id:'runqueue',x:2,y:2,w:476,h:284}],
     draw(g,fa,hot){
-      g.fillStyle=rgba('#10222a',fa*0.96);g.fillRect(0,0,480,288);
-      g.strokeStyle=hot?rgba('#e57373',fa):rgba('#2a4a56',fa);g.lineWidth=hot?3:1.5;g.strokeRect(1,1,478,286);
-      g.fillStyle=rgba('#e57373',fa*0.15);g.fillRect(0,0,480,32);
+      g.fillStyle=rgba('#17323d',fa*0.96);g.fillRect(0,0,480,288);
+      g.strokeStyle=hot?rgba('#e57373',fa):rgba('#417082',fa);g.lineWidth=hot?3:1.5;g.strokeRect(1,1,478,286);
+      g.fillStyle=rgba('#e57373',fa*0.24);g.fillRect(0,0,480,32);
       g.fillStyle=rgba('#e57373',fa);g.font='bold 14px "Microsoft YaHei"';
       g.fillText('runqueue · 每个CPU一个 (O(1)调度)',10,22);
       const swap=S.schedSwap>0.5;
@@ -950,24 +1059,24 @@ function buildWorld(){
         g.fillText(name+' →',10,y+11);
         for(let i=0;i<140;i++){
           const x=86+i*2.75;
-          let col=i<100?'#5b7d85':'#3cc9de';
+          let col=i<100?'#7fa0a9':'#46d3e6';
           let a=base;
           if(i===120){col='#e8b45a';a=1;}
           g.fillStyle=rgba(col,fa*a);
           g.fillRect(x,y,2.2,16);
         }
-        g.fillStyle=rgba('#5b7d85',fa);g.font='9.5px "Microsoft YaHei"';
+        g.fillStyle=rgba('#7fa0a9',fa);g.font='9.5px "Microsoft YaHei"';
         g.fillText('0~99 实时',86,y+28);g.fillText('100~139 普通 (默认120)',362,y+28);
       }
       g.fillStyle=rgba('#d9e8ec',fa);g.font='bold 12px Consolas';g.fillText('bitmap[5]',10,196);
       for(let i=0;i<5;i++){
-        g.fillStyle=i===3?rgba('#e8b45a',fa*0.85):rgba('#16303a',fa);
+        g.fillStyle=i===3?rgba('#e8b45a',fa*0.85):rgba('#1e3d4a',fa);
         g.fillRect(86+i*30,182,26,20);
-        g.strokeStyle=rgba('#2a4a56',fa);g.strokeRect(86+i*30,182,26,20);
-        g.fillStyle=rgba('#84a7ae',fa);g.font='9px Consolas';
+        g.strokeStyle=rgba('#417082',fa);g.strokeRect(86+i*30,182,26,20);
+        g.fillStyle=rgba('#a9c7ce',fa);g.font='9px Consolas';
         g.fillText(i===3?'0010…':'0000…',89+i*30,195);
       }
-      g.fillStyle=rgba('#84a7ae',fa);g.font='11px "Microsoft YaHei"';
+      g.fillStyle=rgba('#a9c7ce',fa);g.font='11px "Microsoft YaHei"';
       g.fillText('nr_active: 就绪进程总数 · 找最低位的1 → 最高优先级非空队列 → 取队首',10,232);
       g.fillText('时间片耗尽 → 挂入 expired 队尾 · active 空 → 交换两指针',10,254);
       if(S.schedSwap>0&&S.schedSwap<1){
@@ -986,144 +1095,145 @@ function buildWorld(){
       {id:'blockgroup',x:2,y:2,w:516,h:36}
     ],
     draw(g,fa,hot){
-      g.fillStyle=rgba('#10222a',fa*0.96);g.fillRect(0,0,520,320);
-      g.strokeStyle=hot?rgba('#e8b45a',fa):rgba('#2a4a56',fa);g.lineWidth=hot?3:1.5;g.strokeRect(1,1,518,318);
-      g.fillStyle=rgba('#e8b45a',fa*0.15);g.fillRect(0,0,520,36);
+      g.fillStyle=rgba('#17323d',fa*0.96);g.fillRect(0,0,520,320);
+      g.strokeStyle=hot?rgba('#e8b45a',fa):rgba('#417082',fa);g.lineWidth=hot?3:1.5;g.strokeRect(1,1,518,318);
+      g.fillStyle=rgba('#e8b45a',fa*0.24);g.fillRect(0,0,520,36);
       g.fillStyle=rgba('#e8b45a',fa);g.font='bold 14px "Microsoft YaHei"';
       g.fillText('Block Group · Ext2 块组内部（分而治之）',12,24);
       const tops=[['sb','Super Block','全局账本·多组备份',12,110],['gdt','GDT','组描述符表',132,90],
         ['bbitmap','块位图','1已用 0空闲',232,100],['ibitmap','inode位图','找空闲inode',342,100]];
       for(const [id,t,s,x,w] of tops){
         const h=hovered===id||selected===id;
-        g.fillStyle=rgba(h?'#e8b45a':'#16303a',fa*(h?0.3:1));g.fillRect(x,44,w,56);
+        g.fillStyle=rgba(h?'#e8b45a':'#1e3d4a',fa*(h?0.3:1));g.fillRect(x,44,w,56);
         g.strokeStyle=rgba('#e8b45a',fa*(h?1:0.4));g.strokeRect(x,44,w,56);
         g.fillStyle=rgba('#d9e8ec',fa);g.font='bold 12px "Microsoft YaHei"';g.fillText(t,x+8,66);
-        g.fillStyle=rgba('#84a7ae',fa);g.font='10px "Microsoft YaHei"';g.fillText(s,x+8,86);
+        g.fillStyle=rgba('#a9c7ce',fa);g.font='10px "Microsoft YaHei"';g.fillText(s,x+8,86);
       }
       const hi=hovered==='itable'||selected==='itable';
-      g.fillStyle=rgba('#16303a',fa);g.fillRect(12,112,120,196);
+      g.fillStyle=rgba('#1e3d4a',fa);g.fillRect(12,112,120,196);
       g.strokeStyle=rgba('#e8b45a',fa*(hi?1:0.4));g.strokeRect(12,112,120,196);
       g.fillStyle=rgba('#d9e8ec',fa);g.font='bold 12px "Microsoft YaHei"';g.fillText('inode 表',24,132);
       for(let i=0;i<9;i++){
-        g.fillStyle=rgba(i===2?'#e8b45a':'#2a4a56',fa*(i===2?0.7:1));
+        g.fillStyle=rgba(i===2?'#e8b45a':'#417082',fa*(i===2?0.7:1));
         g.fillRect(24,142+i*18,96,13);
       }
-      g.fillStyle=rgba('#84a7ae',fa);g.font='9.5px "Microsoft YaHei"';g.fillText('inode号=下标',24,304);
+      g.fillStyle=rgba('#a9c7ce',fa);g.font='9.5px "Microsoft YaHei"';g.fillText('inode号=下标',24,304);
       const hd=hovered==='dblocks'||selected==='dblocks';
-      g.fillStyle=rgba('#16303a',fa);g.fillRect(142,112,366,196);
+      g.fillStyle=rgba('#1e3d4a',fa);g.fillRect(142,112,366,196);
       g.strokeStyle=rgba('#e8b45a',fa*(hd?1:0.4));g.strokeRect(142,112,366,196);
       g.fillStyle=rgba('#d9e8ec',fa);g.font='bold 12px "Microsoft YaHei"';g.fillText('Data Blocks 数据块区',154,132);
       for(let r=0;r<7;r++)for(let c=0;c<13;c++){
         const used=(r*13+c)%3!==0;
-        g.fillStyle=rgba(used?'#e8b45a':'#2a4a56',fa*(used?0.45:0.8));
+        g.fillStyle=rgba(used?'#e8b45a':'#417082',fa*(used?0.45:0.8));
         g.fillRect(154+c*26,142+r*20,22,15);
       }
-      g.fillStyle=rgba('#84a7ae',fa);g.font='9.5px "Microsoft YaHei"';
+      g.fillStyle=rgba('#a9c7ce',fa);g.font='9.5px "Microsoft YaHei"';
       g.fillText('文件内容 / 目录的“名字→inode”表都存这里',154,300);
     }};
   /* ELF 双视图 */
   WD.elfv={id:'elfview',zone:'elf',O:V(11,9.5,14),u:V(6.4,0,0),v:V(0,-6.4,0),lw:320,lh:320,
     rows:[{id:'elfview',x:2,y:2,w:316,h:316}],
     draw(g,fa,hot){
-      g.fillStyle=rgba('#10222a',fa*0.96);g.fillRect(0,0,320,320);
-      g.strokeStyle=hot?rgba('#6aa8f0',fa):rgba('#2a4a56',fa);g.lineWidth=hot?3:1.5;g.strokeRect(1,1,318,318);
-      g.fillStyle=rgba('#6aa8f0',fa*0.15);g.fillRect(0,0,320,32);
+      g.fillStyle=rgba('#17323d',fa*0.96);g.fillRect(0,0,320,320);
+      g.strokeStyle=hot?rgba('#6aa8f0',fa):rgba('#417082',fa);g.lineWidth=hot?3:1.5;g.strokeRect(1,1,318,318);
+      g.fillStyle=rgba('#6aa8f0',fa*0.24);g.fillRect(0,0,320,32);
       g.fillStyle=rgba('#6aa8f0',fa);g.font='bold 14px "Microsoft YaHei"';g.fillText('ELF 双视图',10,22);
       g.font='bold 12px "Microsoft YaHei"';
       g.fillStyle=rgba('#d9e8ec',fa);g.fillText('链接视图 (给链接器)',14,56);g.fillText('执行视图 (给加载器)',176,56);
-      const secs=[['.text 代码','#3cc9de'],['.rodata 只读','#3cc9de'],['.data 已初始化','#e8b45a'],['.bss 未初始化','#e8b45a']];
+      const secs=[['.text 代码','#46d3e6'],['.rodata 只读','#46d3e6'],['.data 已初始化','#e8b45a'],['.bss 未初始化','#e8b45a']];
       secs.forEach(([t,c],i)=>{
         g.fillStyle=rgba(c,fa*0.25);g.fillRect(14,66+i*40,130,32);
         g.strokeStyle=rgba(c,fa*0.6);g.strokeRect(14,66+i*40,130,32);
         g.fillStyle=rgba('#d9e8ec',fa);g.font='11px Consolas';g.fillText(t,22,86+i*40);
       });
-      g.fillStyle=rgba('#5b7d85',fa);g.fillRect(14,232,130,30);
+      g.fillStyle=rgba('#7fa0a9',fa);g.fillRect(14,232,130,30);
       g.fillStyle=rgba('#d9e8ec',fa);g.font='10px "Microsoft YaHei"';g.fillText('Section Header Table',20,251);
-      const segs=[['代码段 R+E','#3cc9de',66,72],['数据段 R+W','#e8b45a',146,72]];
+      const segs=[['代码段 R+E','#46d3e6',66,72],['数据段 R+W','#e8b45a',146,72]];
       for(const [t,c,y,h] of segs){
         g.fillStyle=rgba(c,fa*0.25);g.fillRect(176,y,130,h);
         g.strokeStyle=rgba(c,fa*0.6);g.strokeRect(176,y,130,h);
         g.fillStyle=rgba('#d9e8ec',fa);g.font='11px "Microsoft YaHei"';g.fillText(t,184,y+24);
       }
-      g.fillStyle=rgba('#5b7d85',fa);g.fillRect(176,232,130,30);
+      g.fillStyle=rgba('#7fa0a9',fa);g.fillRect(176,232,130,30);
       g.fillStyle=rgba('#d9e8ec',fa);g.font='10px "Microsoft YaHei"';g.fillText('Program Header Table',181,251);
       g.strokeStyle=rgba('#6aa8f0',fa*0.8);g.beginPath();g.moveTo(148,160);g.lineTo(172,160);g.stroke();
       g.beginPath();g.moveTo(172,160);g.lineTo(165,155);g.moveTo(172,160);g.lineTo(165,165);g.stroke();
-      g.fillStyle=rgba('#84a7ae',fa);g.font='10px "Microsoft YaHei"';
+      g.fillStyle=rgba('#a9c7ce',fa);g.font='10px "Microsoft YaHei"';
       g.fillText('节按权限合并成段 · 加载以段为单位建 VMA',14,292);
     }};
 }
 
 /* ---------- 每帧绘制世界 ---------- */
 function drawWorld(){
-  /* 地面网格 */
+  /* 展开度缓动 */
+  for(const k in EXt){EXa[k]+=(EXt[k]-EXa[k])*0.14;if(Math.abs(EXt[k]-EXa[k])<0.01)EXa[k]=EXt[k];}
+  const A=g=>EXa[g];
+  const ttl=(g,t)=>t+(EXt[g]?' ⊖':' ⊕');
+  /* 地面网格：随深度衰减，主线略亮 */
   for(let x=-55;x<=55;x+=5){
     const a=proj(V(x,0,-30)),b=proj(V(x,0,32));
-    if(a&&b)push((a.z+b.z)/2+50,()=>{ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);
-      ctx.strokeStyle='rgba(24,44,52,0.5)';ctx.lineWidth=1;ctx.stroke();});
+    if(a&&b){const zz=(a.z+b.z)/2,al=clamp(1.15-(zz-40)/130,0.10,0.55);
+      push(zz+50,()=>{ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);
+      ctx.strokeStyle=`rgba(52,92,106,${al})`;ctx.lineWidth=x%10===0?1.2:1;ctx.stroke();});}
   }
   for(let z=-30;z<=32;z+=5){
     const a=proj(V(-55,0,z)),b=proj(V(55,0,z));
-    if(a&&b)push((a.z+b.z)/2+50,()=>{ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);
-      ctx.strokeStyle='rgba(24,44,52,0.5)';ctx.lineWidth=1;ctx.stroke();});
+    if(a&&b){const zz=(a.z+b.z)/2,al=clamp(1.15-(zz-40)/130,0.10,0.55);
+      push(zz+50,()=>{ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);
+      ctx.strokeStyle=`rgba(52,92,106,${al})`;ctx.lineWidth=z%10===0?1.2:1;ctx.stroke();});}
   }
-  /* ===== 连接线（先画，垫底） ===== */
+  /* ===== 连接线：只在相关分支展开后出现 ===== */
   const L=(a,b,o)=>line3(a,b,o);
-  /* PCB → mm / files */
-  L(V(3.2,9.6,4),V(27,9,1),{color:'#3cc9de',from:'pcb_mm',to:'mm',zone:'proc',arrow:true});
-  L(V(-3.2,8.4,4),V(-10,8.6,0),{color:'#e8b45a',from:'pcb_files',to:'files',zone:'proc',arrow:true});
-  /* mm → 地址空间 / pgd */
-  L(V(27,10.5,1),V(23,11.8,4),{color:'#3cc9de',from:'mm',to:'seg_mmap',zone:'mem',arrow:true,dash:true});
-  L(V(34.6,9.5,1),V(35,8.5,7),{color:'#3cc9de',from:'pgd',to:'mm',zone:'paging',arrow:true});
-  /* 页表链 */
-  L(V(40,8.5,7),V(42,8.5,9),{color:'#3cc9de',from:'pgd',to:'pt',zone:'paging',arrow:true});
-  L(V(47,7.5,9),FRAMES[13].p,{color:'#3cc9de',from:'pt',to:'frame_code',zone:'paging',arrow:true});
-  L(V(47,9,9),FRAMES[4].p,{color:'#b48cf2',from:'pt',to:'frame_shm',zone:'paging',arrow:true});
-  /* CPU cr3 → pgd */
-  L(V(-23.5,3,14),V(35,5.5,7),{color:'#e57373',from:'cpu',to:'pgd',zone:'sched',dash:true});
-  /* PCB ↔ runqueue */
-  L(V(-3.2,11,4),V(-29,7,12),{color:'#e57373',from:'pcb',to:'runqueue',zone:'sched',dash:true,arrow:true});
-  /* fd → file → inode → 数据块 */
-  L(V(-16,9.9,0),V(-20.4,8.5,-1),{color:'#e8b45a',from:'fd0',to:'file_tty',zone:'fs',arrow:true});
+  L(V(3.2,9.6,4),V(27,9,1),{color:'#46d3e6',from:'pcb_mm',to:'mm',zone:'proc',arrow:true,alpha:A('pcb')});
+  L(V(-3.2,8.4,4),V(-10,8.6,0),{color:'#e8b45a',from:'pcb_files',to:'files',zone:'proc',arrow:true,alpha:A('pcb')});
+  L(V(27,10.5,1),V(23,11.8,4),{color:'#46d3e6',from:'mm',to:'seg_mmap',zone:'mem',arrow:true,dash:true,alpha:A('mm')});
+  L(V(34.6,9.5,1),V(35,8.5,7),{color:'#46d3e6',from:'pgd',to:'mm',zone:'paging',arrow:true,alpha:A('mm')});
+  L(V(40,8.5,7),V(42,8.5,9),{color:'#46d3e6',from:'pgd',to:'pt',zone:'paging',arrow:true,alpha:A('paging')});
+  L(V(47,7.5,9),FRAMES[13].p,{color:'#46d3e6',from:'pt',to:'frame_code',zone:'paging',arrow:true,alpha:A('paging')});
+  L(V(47,9,9),FRAMES[4].p,{color:'#b48cf2',from:'pt',to:'frame_shm',zone:'paging',arrow:true,alpha:A('paging')});
+  L(V(-23.5,3,14),V(35,5.5,7),{color:'#e57373',from:'cpu',to:'pgd',zone:'sched',dash:true,alpha:A('sched')});
+  L(V(-3.2,11,4),V(-29,7,12),{color:'#e57373',from:'pcb',to:'runqueue',zone:'sched',dash:true,arrow:true,alpha:A('sched')});
+  L(V(-16,9.9,0),V(-20.4,8.5,-1),{color:'#e8b45a',from:'fd0',to:'file_tty',zone:'fs',arrow:true,alpha:A('files')});
   L(V(-16,8.9,0),S.fd1Disk?V(-20.4,4.6,1.5):V(-20.4,8.2,-1),
-    {color:'#e8b45a',from:'fd1',to:S.fd1Disk?'file_disk':'file_tty',zone:'fs',arrow:true});
-  L(V(-16,7.9,0),V(-20.4,7.9,-1),{color:'#e8b45a',from:'fd2',to:'file_tty',zone:'fs',arrow:true});
-  L(V(-16,6.2,0),V(-20.4,4.2,1.5),{color:'#e8b45a',from:'fd3',to:'file_disk',zone:'fs',arrow:true});
-  L(V(-24.6,4.2,1.5),V(-27.3,4.2,0.4),{color:'#e8b45a',from:'file_disk',to:'inode',zone:'fs',arrow:true});
-  L(V(-30.7,4.2,0),V(-42,5.5,2),{color:'#e8b45a',from:'inode',to:'dblocks',zone:'fs',arrow:true,dash:true});
-  /* 管道 */
-  L(V(-11,6.5,0),V(-5.5,4.4,-12.5),{color:'#b48cf2',from:'files',to:'pipe',zone:'ipc',arrow:true});
-  L(V(-4.5,4.4,-13.5),V(-10,7,-20),{color:'#b48cf2',from:'pipe',to:'pcb_b',zone:'ipc',arrow:true});
-  /* 共享内存：B页表 → 同一物理页 */
-  L(V(8.2,7.5,-17),FRAMES[4].p,{color:'#b48cf2',from:'pgd_b',to:'frame_shm',zone:'ipc',arrow:true,dash:true});
-  /* 线程共享 */
-  L(V(7.3,7,-8),V(27,7.5,1),{color:'#5ad48f',from:'lwp1',to:'mm',zone:'thread',arrow:true});
-  L(V(12.1,6.2,-10.5),V(28,6.5,1),{color:'#5ad48f',from:'lwp2',to:'mm',zone:'thread',arrow:true});
-  L(V(5,7,-8),V(-10,7.2,0),{color:'#5ad48f',from:'lwp1',to:'files',zone:'thread',arrow:true,dash:true});
-  L(V(7.3,9.6,-8),V(18.7,12.4,2.4),{color:'#5ad48f',from:'lwp1',to:'tstack1',zone:'thread',dash:true});
-  L(V(12.1,8.8,-10.5),V(21.3,12.4,2.4),{color:'#5ad48f',from:'lwp2',to:'tstack2',zone:'thread',dash:true});
-  /* fork */
+    {color:'#e8b45a',from:'fd1',to:S.fd1Disk?'file_disk':'file_tty',zone:'fs',arrow:true,alpha:A('files')});
+  L(V(-16,7.9,0),V(-20.4,7.9,-1),{color:'#e8b45a',from:'fd2',to:'file_tty',zone:'fs',arrow:true,alpha:A('files')});
+  L(V(-16,6.2,0),V(-20.4,4.2,1.5),{color:'#e8b45a',from:'fd3',to:'file_disk',zone:'fs',arrow:true,alpha:A('files')});
+  L(V(-24.6,4.2,1.5),V(-27.3,4.2,0.4),{color:'#e8b45a',from:'file_disk',to:'inode',zone:'fs',arrow:true,alpha:A('files')});
+  L(V(-30.7,4.2,0),V(-42,5.5,2),{color:'#e8b45a',from:'inode',to:'dblocks',zone:'fs',arrow:true,dash:true,alpha:A('inode')});
+  L(V(-11,6.5,0),V(-5.5,4.4,-12.5),{color:'#b48cf2',from:'files',to:'pipe',zone:'ipc',arrow:true,alpha:A('ipc')});
+  L(V(-4.5,4.4,-13.5),V(-10,7,-20),{color:'#b48cf2',from:'pipe',to:'pcb_b',zone:'ipc',arrow:true,alpha:A('ipc')});
+  L(V(8.2,7.5,-17),FRAMES[4].p,{color:'#b48cf2',from:'pgd_b',to:'frame_shm',zone:'ipc',arrow:true,dash:true,alpha:A('b')});
+  L(V(7.3,7,-8),V(27,7.5,1),{color:'#5ad48f',from:'lwp1',to:'mm',zone:'thread',arrow:true,alpha:A('thread')});
+  L(V(12.1,6.2,-10.5),V(28,6.5,1),{color:'#5ad48f',from:'lwp2',to:'mm',zone:'thread',arrow:true,alpha:A('thread')});
+  L(V(5,7,-8),V(-10,7.2,0),{color:'#5ad48f',from:'lwp1',to:'files',zone:'thread',arrow:true,dash:true,alpha:A('thread')});
+  L(V(7.3,9.6,-8),V(18.7,12.4,2.4),{color:'#5ad48f',from:'lwp1',to:'tstack1',zone:'thread',dash:true,alpha:A('thread')});
+  L(V(12.1,8.8,-10.5),V(21.3,12.4,2.4),{color:'#5ad48f',from:'lwp2',to:'tstack2',zone:'thread',dash:true,alpha:A('thread')});
   if(S.childAlpha>0.02){
-    L(V(0,7.5,3.7),V(-6,7,-4),{color:'#3cc9de',from:'pcb',to:'pcb_child',zone:'proc',arrow:true,alpha:S.childAlpha});
-    L(V(-3.5,7,-4),V(35,6,7),{color:'#3cc9de',from:'pcb_child',to:'pgd',zone:'proc',dash:true,alpha:S.childAlpha*0.7});
+    L(V(0,7.5,3.7),V(-6,7,-4),{color:'#46d3e6',from:'pcb',to:'pcb_child',zone:'proc',arrow:true,alpha:S.childAlpha});
+    L(V(-3.5,7,-4),V(35,6,7),{color:'#46d3e6',from:'pcb_child',to:'pgd',zone:'proc',dash:true,alpha:S.childAlpha*0.7});
   }
-  /* ELF 加载 */
-  L(V(10,3.5,12),V(17,1.8,4),{color:'#6aa8f0',from:'elf',to:'seg_text',zone:'elf',arrow:true,dash:true});
-  L(V(10,2.6,12),V(17,3.6,4),{color:'#6aa8f0',from:'elf',to:'seg_data',zone:'elf',arrow:true,dash:true});
-  L(V(14,2.8,10),V(17,11,4),{color:'#6aa8f0',from:'dynlib',to:'seg_mmap',zone:'elf',dash:true});
+  L(V(10,3.5,12),V(17,1.8,4),{color:'#6aa8f0',from:'elf',to:'seg_text',zone:'elf',arrow:true,dash:true,alpha:A('elf')});
+  L(V(10,2.6,12),V(17,3.6,4),{color:'#6aa8f0',from:'elf',to:'seg_data',zone:'elf',arrow:true,dash:true,alpha:A('elf')});
+  L(V(14,2.8,10),V(17,11,4),{color:'#6aa8f0',from:'dynlib',to:'seg_mmap',zone:'elf',dash:true,alpha:A('elf')});
   /* ===== 进程区 ===== */
-  box(null,V(0,7.8,4.35),6.6,9.8,0.5,'#16303a',{zone:'proc'});
-  panel(WD.pcb);panel(WD.mode);
-  label(V(0,14.2,4),'进程',{size:17,color:'#3cc9de',bold:true,important:true,zone:'proc'});
-  panel(WD.pcbB);
-  box(null,V(-10,7,-19.65),5.8,7.2,0.5,'#16303a',{zone:'ipc'});
+  box('pcb',V(0,7.8,4.35),6.6,9.8,0.5,'#1e3d4a',{zone:'proc'});
+  label(V(0,7.8,4.0),'进程A · task_struct',{size:12.5,color:'#7fdcea',zone:'proc',bg:true,alpha:1-A('pcb')});
+  panel({...WD.pcb,alpha:A('pcb')});panel({...WD.mode,alpha:A('pcb')});
+  label(V(0,14.2,4),ttl('pcb','进程'),{size:17,color:'#46d3e6',bold:true,important:true,zone:'proc'});
+  box('pcb_b',V(-10,7,-19.65),5.8,7.2,0.5,'#1e3d4a',{zone:'ipc',alpha:1-A('b')});
+  label(V(-10,11.2,-19.6),'进程B · task_struct',{size:12,color:'#c9b3f5',zone:'ipc',bg:true,alpha:1-A('b')});
+  panel({...WD.pcbB,alpha:A('b')});
   if(S.childAlpha>0.02){
     const d={...WD.child,alpha:S.childAlpha};panel(d);
-    box(null,V(-6,6.8,-3.65),5.2,6.2,0.5,'#16303a',{zone:'proc',alpha:S.childAlpha});
+    box(null,V(-6,6.8,-3.65),5.2,6.2,0.5,'#1e3d4a',{zone:'proc',alpha:S.childAlpha});
   }
   /* 线程 */
-  panel({...WD.lwp1,alpha:S.lwpAlpha});panel({...WD.lwp2,alpha:S.lwpAlpha});
-  label(V(7.5,11.3,-9),'线程 (共享地址空间的多执行流)',{size:14,color:'#5ad48f',bold:true,important:true,zone:'thread'});
+  box('lwp1',V(7.3,6.8,-8),4.6,5.6,0.5,'#2f7a4f',{zone:'thread',alpha:(1-A('thread'))*S.lwpAlpha});
+  box('lwp2',V(12.1,6,-10.5),4.6,5.6,0.5,'#2f7a4f',{zone:'thread',alpha:(1-A('thread'))*S.lwpAlpha});
+  label(V(7.3,10.2,-8),'线程1',{size:12,color:'#8fe6b4',zone:'thread',bg:true,alpha:(1-A('thread'))*S.lwpAlpha});
+  label(V(12.1,9.4,-10.5),'线程2',{size:12,color:'#8fe6b4',zone:'thread',bg:true,alpha:(1-A('thread'))*S.lwpAlpha});
+  panel({...WD.lwp1,alpha:A('thread')*S.lwpAlpha});panel({...WD.lwp2,alpha:A('thread')*S.lwpAlpha});
+  label(V(7.5,11.3,-9),ttl('thread','线程'),{size:14,color:'#5ad48f',bold:true,important:true,zone:'thread'});
   /* ===== 地址空间塔 ===== */
   const tw=6,td=4,tx=20,tz=4;
   box('seg_reserved',V(tx,0.5,tz),tw,0.8,td,'#1a2b31',{zone:'mem'});
@@ -1134,74 +1244,86 @@ function drawWorld(){
   box('seg_mmap',V(tx,11.8,tz),tw,2.4,td,'#5a4a8a',{zone:'mem'});
   box('seg_stack',V(tx,15.8,tz),tw,2.4,td,'#28647a',{zone:'mem'});
   box('seg_kernel',V(tx,18.5,tz),tw,2.2,td,'#6e3a3a',{zone:'mem'});
-  box('tstack1',V(18.7,11.8,1.9),1.7,1.1,0.9,'#5ad48f',{zone:'thread',alpha:S.tstackAlpha});
-  box('tstack2',V(21.3,11.8,1.9),1.7,1.1,0.9,'#5ad48f',{zone:'thread',alpha:S.tstackAlpha});
-  const seg=(y,t,c)=>label(V(16.2,y,1.6),t,{size:12.5,color:c||'#d9e8ec',zone:'mem',bg:true});
-  seg(0.5,'受保护 0~128M','#5b7d85');seg(1.8,'代码段 .text','#7fdcea');
+  box('tstack1',V(18.7,11.8,1.9),1.7,1.1,0.9,'#5ad48f',{zone:'thread',alpha:A('thread')*S.tstackAlpha});
+  box('tstack2',V(21.3,11.8,1.9),1.7,1.1,0.9,'#5ad48f',{zone:'thread',alpha:A('thread')*S.tstackAlpha});
+  const seg=(y,t,c)=>label(V(16.2,y,1.6),t,{size:12.5,color:c||'#d9e8ec',zone:'mem',bg:true,alpha:A('mem')});
+  seg(0.5,'受保护 0~128M','#7fa0a9');seg(1.8,'代码段 .text','#7fdcea');
   seg(3.3,'数据段 .data','#f0cd8a');seg(4.6,'.bss','#c9a95f');
   seg((5.2+S.heapTop)/2,'堆 heap ↑','#8fe6b4');seg(11.8,'mmap 共享区','#c9b3f5');
   seg(15.8,'栈 stack ↓','#8fd0e6');seg(18.5,'内核空间','#f0a3a3');
-  label(V(24.2,1.0,tz),'0x08048000',{size:10.5,color:'#5b7d85',zone:'mem'});
-  label(V(24.2,S.heapTop,tz),'← brk 堆顶',{size:11,color:'#8fe6b4',zone:'mem'});
-  label(V(24.2,17.4,tz),'3G (0xC0000000)',{size:10.5,color:'#f0a3a3',zone:'mem'});
-  label(V(24.2,19.6,tz),'4G',{size:10.5,color:'#5b7d85',zone:'mem'});
-  label(V(tx,21.2,tz),'进程地址空间 (3G用户 + 1G内核)',{size:16,color:'#3cc9de',bold:true,important:true,zone:'mem'});
-  panel(WD.mm);
+  label(V(24.2,1.0,tz),'0x08048000',{size:10.5,color:'#7fa0a9',zone:'mem',alpha:A('mem')});
+  label(V(24.2,S.heapTop,tz),'← brk 堆顶',{size:11,color:'#8fe6b4',zone:'mem',alpha:A('mem')});
+  label(V(24.2,17.4,tz),'3G (0xC0000000)',{size:10.5,color:'#f0a3a3',zone:'mem',alpha:A('mem')});
+  label(V(24.2,19.6,tz),'4G',{size:10.5,color:'#7fa0a9',zone:'mem',alpha:A('mem')});
+  label(V(tx,21.2,tz),ttl('mem','进程地址空间 (3G用户 + 1G内核)'),{size:16,color:'#46d3e6',bold:true,important:true,zone:'mem'});
+  box('mm',V(30.8,8.4,1),7.6,8.2,0.5,'#1f6f80',{zone:'mem',alpha:1-A('mm')});
+  label(V(30.8,8.4,0.6),'mm_struct',{size:12.5,color:'#7fdcea',zone:'mem',bg:true,alpha:1-A('mm')});
+  panel({...WD.mm,alpha:A('mm')});
   /* ===== 页表区 ===== */
-  panel(WD.pgd);panel(WD.pt);
-  label(V(39,13.2,8),'页表：虚拟地址 → 物理地址 (10|10|12)',{size:14,color:'#3cc9de',bold:true,important:true,zone:'paging'});
+  box('pgd',V(37.5,8.25,7),5,6.5,0.5,'#1f6f80',{zone:'paging',alpha:1-A('paging')});
+  box('pt',V(44.5,8.25,9),5,6.5,0.5,'#1f6f80',{zone:'paging',alpha:1-A('paging')});
+  label(V(37.5,8.25,6.6),'页目录 PGD',{size:12,color:'#7fdcea',zone:'paging',bg:true,alpha:1-A('paging')});
+  label(V(44.5,8.25,8.6),'页表 PT',{size:12,color:'#7fdcea',zone:'paging',bg:true,alpha:1-A('paging')});
+  panel({...WD.pgd,alpha:A('paging')});panel({...WD.pt,alpha:A('paging')});
+  label(V(39,14.6,8),ttl('paging','页表翻译 (10|10|12)'),{size:14,color:'#46d3e6',bold:true,important:true,zone:'paging'});
   for(const f of FRAMES){
-    const glow=S.glow[f.id]||0;
-    box(f.id,f.p,1.5,1.5,1.5,f.color,{zone:'paging',glowColor:f.id==='frame_shm'?'#b48cf2':'#3cc9de'});
+    box(f.id,f.p,1.5,1.5,1.5,f.color,{zone:'paging',glowColor:f.id==='frame_shm'?'#b48cf2':'#46d3e6'});
   }
-  label(V(52,12.2,11),'物理内存 · 4KB 页框',{size:14,color:'#84a7ae',bold:true,important:true,zone:'paging'});
-  label(V(47.5+1.9,2+3*1.9+1.2,11),'代码页(只读共享)',{size:10.5,color:'#7fdcea',zone:'paging'});
-  label(V(47.5+4*1.9,2+1.2,11),'共享内存页',{size:10.5,color:'#c9b3f5',zone:'paging'});
-  if(S.cowMarks>0)label(V(52,13.6,11),'fork后: 页表标只读 → 写时拷贝COW',{size:12,color:'#e8b45a',zone:'paging',bg:true,alpha:S.cowMarks});
+  label(V(52,12.2,11),'物理内存 · 4KB 页框',{size:14,color:'#a9c7ce',bold:true,important:true,zone:'paging'});
+  label(V(47.5+1.9,2+3*1.9+1.2,11),'代码页(只读共享)',{size:10.5,color:'#7fdcea',zone:'paging',alpha:A('paging')});
+  label(V(47.5+4*1.9,2+1.2,11),'共享内存页',{size:10.5,color:'#c9b3f5',zone:'paging',alpha:A('paging')});
+  if(S.cowMarks>0)label(V(52,13.6,11),'fork后: 页表标只读 → 写时拷贝COW',{size:12,color:'#e8b45a',zone:'paging',bg:true,alpha:S.cowMarks*A('paging')});
   /* ===== 文件系统区 ===== */
   WD.filesRows[1].sub=S.fd1Disk?'→ log.txt（已重定向 dup2）':'→ 终端文件（写）';
-  panel(WD.files);
-  label(V(-13,13,0),'打开文件表',{size:14,color:'#e8b45a',bold:true,important:true,zone:'fs'});
+  box('files',V(-13,8.1,0),6,6.8,0.5,'#8a6a2f',{zone:'fs',alpha:1-A('files')});
+  label(V(-13,8.1,-0.4),'files_struct · fd表',{size:12,color:'#f0cd8a',zone:'fs',bg:true,alpha:1-A('files')});
+  panel({...WD.files,alpha:A('files')});
+  label(V(-13,13,0),ttl('files','打开文件表'),{size:14,color:'#e8b45a',bold:true,important:true,zone:'fs'});
   box('file_tty',V(-22.5,8.5,-1),4.2,2.8,2.4,'#7a5a2a',{zone:'fs',glowColor:'#e8b45a'});
-  label(V(-22.5,10.4,-1),'终端文件 struct file',{size:11,color:'#f0cd8a',zone:'fs',bg:true});
+  label(V(-22.5,10.4,-1),'终端文件 struct file',{size:11,color:'#f0cd8a',zone:'fs',bg:true,alpha:A('files')});
   box('file_disk',V(-22.5,4.2,1.5),4.2,2.8,2.4,'#8a6a2f',{zone:'fs',glowColor:'#e8b45a'});
-  label(V(-22.5,2.3,1.5),'磁盘文件 struct file (f_op→操作表)',{size:11,color:'#f0cd8a',zone:'fs',bg:true,id:'fops'});
+  label(V(-22.5,2.3,1.5),'磁盘文件 struct file (f_op→操作表)',{size:11,color:'#f0cd8a',zone:'fs',bg:true,id:'fops',alpha:A('files')});
   box('inode',V(-29,4.2,0),3.4,3.4,2.8,'#a07830',{zone:'fs',glowColor:'#e8b45a'});
-  label(V(-29,6.4,0),'inode (属性+块索引)',{size:11.5,color:'#f0cd8a',zone:'fs',bg:true});
-  label(V(-29,8.2,0),'硬链接: 同inode多名字',{size:11,color:'#d9e8ec',zone:'fs',bg:true,id:'hardlink'});
-  label(V(-29,9.6,0),'软链接: 独立文件存路径',{size:11,color:'#d9e8ec',zone:'fs',bg:true,id:'softlink'});
-  label(V(-34,10.8,0),'目录 = 名字→inode 映射表',{size:11,color:'#d9e8ec',zone:'fs',bg:true,id:'dir'});
+  label(V(-29,6.4,0),'inode (属性+块索引)',{size:11.5,color:'#f0cd8a',zone:'fs',bg:true,alpha:A('inode')});
+  label(V(-29,8.2,0),'硬链接: 同inode多名字',{size:11,color:'#d9e8ec',zone:'fs',bg:true,id:'hardlink',alpha:A('inode')});
+  label(V(-29,9.6,0),'软链接: 独立文件存路径',{size:11,color:'#d9e8ec',zone:'fs',bg:true,id:'softlink',alpha:A('inode')});
+  label(V(-34,10.8,0),'目录 = 名字→inode 映射表',{size:11,color:'#d9e8ec',zone:'fs',bg:true,id:'dir',alpha:A('inode')});
   box('disk',V(-40,1.1,6),15,2.2,9,'#22333c',{zone:'fs',glowColor:'#e8b45a'});
   box('disk',V(-46.8,2.55,6),1.4,0.7,9,'#3a4c56',{zone:'fs'});
   box('disk',V(-43.5,2.55,6),4.6,0.7,9,'#2c4048',{zone:'fs'});
   box('disk',V(-38,2.55,6),5.6,0.7,9,'#2c4048',{zone:'fs'});
-  label(V(-46.8,3.6,6),'MBR',{size:10.5,color:'#84a7ae',zone:'fs'});
-  label(V(-43.5,3.6,6),'分区1',{size:10.5,color:'#84a7ae',zone:'fs'});
-  label(V(-38,3.6,6),'分区2 (Ext2)',{size:10.5,color:'#84a7ae',zone:'fs'});
-  label(V(-40,0.2,11.5),'磁盘 → 分区 → 块组',{size:14,color:'#e8b45a',bold:true,important:true,zone:'fs'});
-  panel(WD.bg);
+  label(V(-46.8,3.6,6),'MBR',{size:10.5,color:'#a9c7ce',zone:'fs',alpha:A('disk')});
+  label(V(-43.5,3.6,6),'分区1',{size:10.5,color:'#a9c7ce',zone:'fs',alpha:A('disk')});
+  label(V(-38,3.6,6),'分区2 (Ext2)',{size:10.5,color:'#a9c7ce',zone:'fs',alpha:A('disk')});
+  label(V(-40,0.2,11.5),ttl('disk','磁盘 → 分区 → 块组'),{size:14,color:'#e8b45a',bold:true,important:true,zone:'fs'});
+  panel({...WD.bg,alpha:A('disk')});
   /* ===== IPC 区 ===== */
   box('pipe',V(-4,3.2,-13),5,2.4,3,'#4a3a6e',{zone:'ipc',glowColor:'#b48cf2',fillAlpha:0.55});
   box(null,V(-4,2.1+S.pipeFill*1.05,-13),4.4,Math.max(S.pipeFill*2.1,0.05),2.4,'#b48cf2',{zone:'ipc',fillAlpha:0.75});
-  label(V(-4,5.2,-13),'内核管道缓冲区 (匿名管道)',{size:12,color:'#c9b3f5',zone:'ipc',bg:true,id:'pipe'});
-  label(V(-4,6.6,-13),'FIFO 命名管道: 有inode·不占数据块',{size:10.5,color:'#84a7ae',zone:'ipc',bg:true,id:'fifo'});
-  label(V(-4,8.6,-15),'进程间通信 IPC',{size:15,color:'#b48cf2',bold:true,important:true,zone:'ipc'});
-  panel(WD.pgdB);
-  label(V(24,7.2,-4),'shmat: 两进程页表 → 同一物理页 (零拷贝)',{size:11.5,color:'#c9b3f5',zone:'ipc',bg:true,id:'shm'});
+  label(V(-4,5.2,-13),'内核管道缓冲区 (匿名管道)',{size:12,color:'#c9b3f5',zone:'ipc',bg:true,id:'pipe',alpha:A('ipc')});
+  label(V(-4,6.6,-13),'FIFO 命名管道: 有inode·不占数据块',{size:10.5,color:'#a9c7ce',zone:'ipc',bg:true,id:'fifo',alpha:A('ipc')});
+  label(V(-2,10.0,-15),ttl('ipc','进程间通信 IPC'),{size:15,color:'#b48cf2',bold:true,important:true,zone:'ipc'});
+  box('pgd_b',V(6.1,7.2,-17),4.2,4.6,0.5,'#4a3a6e',{zone:'ipc',alpha:1-A('b')});
+  label(V(6.1,7.2,-16.6),'进程B 页目录',{size:11.5,color:'#c9b3f5',zone:'ipc',bg:true,alpha:1-A('b')});
+  panel({...WD.pgdB,alpha:A('b')});
+  label(V(24,7.2,-4),'shmat: 两进程页表 → 同一物理页 (零拷贝)',{size:11.5,color:'#c9b3f5',zone:'ipc',bg:true,id:'shm',alpha:A('b')});
   /* ===== 调度区 ===== */
   box('cpu',V(-26,2.4,14),5,4.6,5,'#6e3a3a',{zone:'sched',glowColor:'#e57373'});
-  label(V(-26,5.4,14),'CPU (cr3 ← 当前进程pgd)',{size:12,color:'#f0a3a3',zone:'sched',bg:true});
-  panel(WD.rq);
-  label(V(-29,12.4,12),'CPU 调度',{size:15,color:'#e57373',bold:true,important:true,zone:'sched'});
-  label(V(-14,5.5,14),'cr3',{size:11,color:'#e57373',zone:'sched'});
+  label(V(-26,5.4,14),'CPU (cr3 ← 当前进程pgd)',{size:12,color:'#f0a3a3',zone:'sched',bg:true,alpha:A('sched')});
+  box('runqueue',V(-29,6.9,12),12,7.2,0.5,'#6e3a3a',{zone:'sched',alpha:1-A('sched')});
+  label(V(-29,6.9,11.6),'runqueue · O(1) 调度队列',{size:12,color:'#f0a3a3',zone:'sched',bg:true,alpha:1-A('sched')});
+  panel({...WD.rq,alpha:A('sched')});
+  label(V(-29,12.4,12),ttl('sched','CPU 调度'),{size:15,color:'#e57373',bold:true,important:true,zone:'sched'});
+  label(V(-14,5.5,14),'cr3',{size:11,color:'#e57373',zone:'sched',alpha:A('sched')});
   /* ===== ELF 区 ===== */
   box('elf',V(8,2.6,12),4,5,2.6,'#2f4a6e',{zone:'elf',glowColor:'#6aa8f0'});
-  label(V(8,5.8,12),'ELF 可执行文件',{size:12.5,color:'#a3c4f0',zone:'elf',bg:true});
-  panel(WD.elfv);
-  label(V(14,2.2,10),'动态库.so → mmap区 (GOT/PLT)',{size:11,color:'#a3c4f0',zone:'elf',bg:true,id:'dynlib'});
+  label(V(8,5.8,12),'ELF 可执行文件 ⊕',{size:12.5,color:'#a3c4f0',zone:'elf',bg:true,alpha:1-A('elf')});
+  label(V(8,5.8,12),'ELF 可执行文件 ⊖',{size:12.5,color:'#a3c4f0',zone:'elf',bg:true,alpha:A('elf')});
+  panel({...WD.elfv,alpha:A('elf')});
+  label(V(14,2.2,10),'动态库.so → mmap区 (GOT/PLT)',{size:11,color:'#a3c4f0',zone:'elf',bg:true,id:'dynlib',alpha:A('elf')});
   /* ===== 信号源 ===== */
-  label(V(-9,14,-8),'信号源: kill -2 / Ctrl+C / 异常',{size:12,color:'#f0a3a3',zone:'proc',bg:true,id:'sigsrc',important:true});
-  L(V(-9,13.4,-8),V(-1,10.5,4),{color:'#e57373',from:'sigsrc',to:'pcb_signal',zone:'proc',dash:true,arrow:true});
+  label(V(-9,14,-8),'信号源: kill -2 / Ctrl+C / 异常',{size:12,color:'#f0a3a3',zone:'proc',bg:true,id:'sigsrc',important:true,alpha:view==='signal'?A('pcb'):0});
+  L(V(-9,13.4,-8),V(-1,10.5,4),{color:'#e57373',from:'sigsrc',to:'pcb_signal',zone:'proc',dash:true,arrow:true,alpha:view==='signal'?A('pcb'):0});
   /* ===== 流动粒子（动画） ===== */
   for(const f of S.flows){
     flowDots(f.pts,f.color,(performance.now()/f.dur)%1,f.count||4,f.alpha??1);
@@ -1235,7 +1357,7 @@ fork:{name:'fork + 写时拷贝',view:'proc',dur:8000,
   else if(p<0.55){S.childAlpha=1;S.glow={mm:1};setChip('复制 mm_struct 和页表，但物理页一页都不复制');}
   else if(p<0.85){S.cowMarks=1;S.glow={frames:1};setChip('所有可写页的页表项标成只读 —— 父子暂时共享全部物理页');}
   else{S.glow={pt:1};setChip('谁先写 → 权限异常 → 内核只复制被写的那一页：写时拷贝 COW');}
-  S.flows=[{pts:[V(0,7.5,3.7),V(0,7.5,-10.5)],color:'#3cc9de',dur:1100}];
+  S.flows=[{pts:[V(0,7.5,3.7),V(0,7.5,-10.5)],color:'#46d3e6',dur:1100}];
  },
  finish(){S.childAlpha=1;S.cowMarks=1;S.flows=[];S.glow={};setChip('');}},
 sched:{name:'O(1) 调度一轮',view:'sched',dur:7000,
@@ -1270,10 +1392,10 @@ translate:{name:'地址翻译 10|10|12',view:'paging',dur:8000,
   if(p<0.3){S.pgdHi=3;S.ptHi=-1;S.frameHi=-1;S.glow={pgd:1};
    setChip('虚拟地址 0x3212CABC：高10位=200 → cr3 定位页目录，取第 200 项 → 页表物理地址');}
   else if(p<0.6){S.pgdHi=3;S.ptHi=4;S.glow={pt:1};
-   S.flows=[{pts:[V(40,8.5,7),V(42,8.5,9)],color:'#3cc9de',dur:800}];
+   S.flows=[{pts:[V(40,8.5,7),V(42,8.5,9)],color:'#46d3e6',dur:800}];
    setChip('中10位=300 → 页表第 300 项：得到物理页框号，同时做权限检查(R/W、U/S)');}
   else if(p<0.9){S.ptHi=4;S.frameHi=13;S.glow={frame_code:1};
-   S.flows=[{pts:[V(47,7.5,9),FRAMES[13].p],color:'#3cc9de',dur:800}];
+   S.flows=[{pts:[V(47,7.5,9),FRAMES[13].p],color:'#46d3e6',dur:800}];
    setChip('物理地址 = 页框号×4KB + 低12位偏移 0xABC · 1024×1024×4KB 恰好覆盖 4GB');}
   else setChip('写只读页 → 异常 → COW 或 SIGSEGV：保护与共享全靠页表权限位');
  },
@@ -1316,6 +1438,7 @@ let ANIM=null;
 function startAnim(id){
   stopAnim();
   const a=ANIMS[id];if(!a)return;
+  expandGroups(ANIM_EX[id]||[]);
   if(a.start)a.start();
   ANIM={id,t0:performance.now()};
   buildAnimBar();
@@ -1332,6 +1455,10 @@ function tickAnim(now){
   if(p>=1){if(a.finish)a.finish();ANIM=null;buildAnimBar();return;}
   a.tick(p);
 }
+/* Phosphor 图标（regular 字重，MIT，内联零依赖） */
+const IC_PLAY='<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg>';
+const IC_STOP='<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M200,40H56A16,16,0,0,0,40,56V200a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V56A16,16,0,0,0,200,40Zm0,160H56V56H200V200Z"/></svg>';
+const IC_RESET='<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224,128a96,96,0,0,1-94.71,96H128A95.38,95.38,0,0,1,62.1,197.8a8,8,0,0,1,11-11.63A80,80,0,1,0,71.43,71.39a3.07,3.07,0,0,1-.26.25L44.59,96H72a8,8,0,0,1,0,16H24a8,8,0,0,1-8-8V56a8,8,0,0,1,16,0V85.8L60.25,60A96,96,0,0,1,224,128Z"/></svg>';
 function buildAnimBar(){
   const bar=document.getElementById('animbar');
   bar.innerHTML='<span class="lab">机制演示</span>';
@@ -1340,12 +1467,12 @@ function buildAnimBar(){
   for(const k of list){
     const b=document.createElement('button');
     b.className='abtn'+(ANIM&&ANIM.id===k?' playing':'');
-    b.textContent=(ANIM&&ANIM.id===k?'■ ':'▶ ')+ANIMS[k].name;
+    b.innerHTML=(ANIM&&ANIM.id===k?IC_STOP:IC_PLAY)+'<span>'+ANIMS[k].name+'</span>';
     b.onclick=()=>{ANIM&&ANIM.id===k?stopAnim():startAnim(k);};
     bar.appendChild(b);
   }
   const r=document.createElement('button');
-  r.className='abtn';r.textContent='⟲ 重置演示';
+  r.className='abtn';r.innerHTML=IC_RESET+'<span>重置演示</span>';
   r.onclick=()=>{stopAnim();resetS();};
   bar.appendChild(r);
 }
@@ -1357,7 +1484,7 @@ const TOUR=[
  {view:'mem',anim:'heap',title:'第2站 · 我的地址空间',
   text:'每个进程都以为自己独占内存：代码/数据在下，堆向上长，栈向下长，中间 mmap 区放动态库和大块内存；3G 以上是所有进程共享映射的内核空间。'},
  {view:'proc',anim:null,title:'第3站 · 内核眼中的我（PCB）',
-  text:'进程 = task_struct + 代码数据。PCB 里 mm 指向地址空间、files 指向 fd 表，还有信号三件套、优先级、亲缘链表。点击卡片各行可看每个成员的详解。'},
+  text:'进程 = task_struct + 代码数据。PCB 里 mm 指向地址空间、files 指向 fd 表，还有信号三件套、优先级、亲缘链表。双击或右键任意成员可查看它的详解。'},
  {view:'sched',anim:'sched',title:'第4站 · 排队上 CPU',
   text:'每个 CPU 一个 runqueue：bitmap[5] + queue[140]，O(1) 找到最高优先级非空队列取队首。时间片耗尽去 expired 排队，active 空了就交换两个指针。'},
  {view:'proc',anim:'fork',title:'第5站 · fork 分身',
@@ -1388,13 +1515,22 @@ function gotoTour(i){
   document.getElementById('tnext').textContent=tourIdx===TOUR.length-1?'完成 ✓':'下一站 →';
   tourEl.style.display='block';
 }
-function stopTour(){tourIdx=-1;tourEl.style.display='none';
-  document.getElementById('btour').classList.remove('on');}
-document.getElementById('btour').onclick=()=>{
-  if(tourIdx>=0){stopTour();return;}
-  document.getElementById('btour').classList.add('on');
-  closeDrawer();gotoTour(0);
-};
+function stopTour(){tourIdx=-1;tourEl.style.display='none';applyMode('free');}
+/* 双模式：自由探索 / 一生导览 */
+function applyMode(m){
+  document.getElementById('mfree').classList.toggle('on',m==='free');
+  document.getElementById('mtour').classList.toggle('on',m==='tour');
+  document.getElementById('rail').style.display=m==='tour'?'none':'';
+  document.getElementById('animbar').style.display=m==='tour'?'none':'';
+  document.getElementById('legend').style.display=m==='tour'?'none':'';
+  document.getElementById('search').style.display=m==='tour'?'none':'';
+}
+function setMode(m){
+  if(m==='tour'){closeDrawer();applyMode('tour');gotoTour(tourIdx>=0?tourIdx:0);}
+  else{stopTour();}
+}
+document.getElementById('mfree').onclick=()=>setMode('free');
+document.getElementById('mtour').onclick=()=>setMode('tour');
 document.getElementById('tnext').onclick=()=>{
   tourIdx>=TOUR.length-1?stopTour():gotoTour(tourIdx+1);
 };
@@ -1408,13 +1544,21 @@ function frame(now){
   if(view==='overview'&&!camTween&&now-lastInput>12000)cam.yaw+=0.00012*(16);
   ITEMS=[];PICKS=[];
   ctx.setTransform(DPR,0,0,DPR,0,0);
+  /* 分层背景：竖直渐变 + 世界中心环境光 */
   const g=ctx.createLinearGradient(0,0,0,H);
-  g.addColorStop(0,'#0c171c');g.addColorStop(1,'#0a1317');
+  g.addColorStop(0,'#0b161d');g.addColorStop(0.55,'#0a141b');g.addColorStop(1,'#070f14');
   ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  const rg=ctx.createRadialGradient(W*0.5,H*0.40,0,W*0.5,H*0.40,Math.max(W,H)*0.72);
+  rg.addColorStop(0,'rgba(38,84,96,0.20)');rg.addColorStop(1,'rgba(38,84,96,0)');
+  ctx.fillStyle=rg;ctx.fillRect(0,0,W,H);
   drawWorld();
   ITEMS.sort((a,b)=>b.z-a.z);
   for(const it of ITEMS)it.fn();
   ctx.setTransform(DPR,0,0,DPR,0,0);
+  /* 边缘晕影：把视线收拢到世界中心 */
+  const vg=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*0.42,W/2,H/2,Math.max(W,H)*0.78);
+  vg.addColorStop(0,'rgba(3,7,9,0)');vg.addColorStop(1,'rgba(3,7,9,0.5)');
+  ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
   requestAnimationFrame(frame);
 }
 
@@ -1423,7 +1567,7 @@ let drag=null;
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('pointerdown',e=>{
   lastInput=performance.now();
-  cv.setPointerCapture(e.pointerId);
+  try{cv.setPointerCapture(e.pointerId);}catch(_){}
   drag={x:e.clientX,y:e.clientY,btn:e.button,shift:e.shiftKey,moved:false};
   cv.classList.add('drag');
 });
@@ -1449,22 +1593,35 @@ cv.addEventListener('pointermove',e=>{
   const id=pickAt(mx,my);
   hovered=id;
   cv.classList.toggle('pick',!!id);
-  if(id&&PARTS[id])showTip(e.clientX-r.left,e.clientY-r.top,PARTS[id].title);
+  if(id&&PARTS[id])showTip(e.clientX-r.left,e.clientY-r.top,
+    PARTS[id].title+(EXt[PID2GROUP[id]]?'｜点击收起':'｜点击展开')+'·双击/右键看详解');
   else hideTip();
 });
+let clickTimer=null;
+function openKnowledge(id){
+  if(!PARTS[id])return;
+  expandGroups([PID2GROUP[id]]);
+  select(id);
+  if(PARTS[id].focus)flyTo(PARTS[id].focus,900);
+}
 cv.addEventListener('pointerup',e=>{
   cv.classList.remove('drag');
-  const wasDrag=drag&&drag.moved;drag=null;
+  const wasDrag=drag&&drag.moved,btn=drag?drag.btn:0;drag=null;
   if(wasDrag)return;
   const r=cv.getBoundingClientRect();
   const id=pickAt(e.clientX-r.left,e.clientY-r.top);
-  if(id&&PARTS[id])select(id);
-  else{selected=null;closeDrawer();}
+  if(btn===2){openKnowledge(id);return;}
+  if(clickTimer){clearTimeout(clickTimer);clickTimer=null;}
+  clickTimer=setTimeout(()=>{
+    clickTimer=null;
+    if(id&&PID2GROUP[id])toggleGroup(PID2GROUP[id]);
+    else{selected=null;closeDrawer();}
+  },260);
 });
 cv.addEventListener('dblclick',e=>{
+  if(clickTimer){clearTimeout(clickTimer);clickTimer=null;}
   const r=cv.getBoundingClientRect();
-  const id=pickAt(e.clientX-r.left,e.clientY-r.top);
-  if(id&&PARTS[id]&&PARTS[id].focus)flyTo(PARTS[id].focus,900);
+  openKnowledge(pickAt(e.clientX-r.left,e.clientY-r.top));
 });
 cv.addEventListener('wheel',e=>{
   e.preventDefault();lastInput=performance.now();camTween=null;
@@ -1522,7 +1679,7 @@ function select(id){
   const body=document.getElementById('dbody');
   body.innerHTML=html;body.scrollTop=0;
   body.querySelectorAll('.rel button').forEach(b=>b.onclick=()=>{
-    const rid=b.dataset.r;select(rid);
+    const rid=b.dataset.r;expandGroups([PID2GROUP[rid]]);select(rid);
     if(PARTS[rid].focus)flyTo(PARTS[rid].focus,900);
   });
   document.getElementById('drawer').classList.add('open');
@@ -1538,7 +1695,7 @@ document.getElementById('bwipe').onclick=()=>{visited.clear();saveProg();};
 document.getElementById('search').addEventListener('change',e=>{
   const q=e.target.value.trim();if(!q)return;
   const hit=Object.keys(PARTS).find(k=>PARTS[k].title.includes(q)||k===q);
-  if(hit){select(hit);if(PARTS[hit].focus)flyTo(PARTS[hit].focus,900);}
+  if(hit){expandGroups([PID2GROUP[hit]]);select(hit);if(PARTS[hit].focus)flyTo(PARTS[hit].focus,900);}
   e.target.value='';
 });
 
@@ -1546,7 +1703,7 @@ document.getElementById('search').addEventListener('change',e=>{
 function boot(){
   buildWorld();
   const rail=document.getElementById('rail');
-  const zoneColor={overview:'#3cc9de',proc:'#3cc9de',mem:'#3cc9de',paging:'#3cc9de',
+  const zoneColor={overview:'#46d3e6',proc:'#46d3e6',mem:'#46d3e6',paging:'#46d3e6',
     fs:'#e8b45a',io:'#e8b45a',thread:'#5ad48f',ipc:'#b48cf2',sched:'#e57373',signal:'#e57373',elf:'#6aa8f0'};
   for(const k in VIEWS){
     const b=document.createElement('button');
