@@ -151,3 +151,9 @@ MySQL/MySQL板书/
 # 第三方依赖目录（2026-12-17）：node_modules 约1270文件/30MB（exe/wasm/three.js），仅提交源码与构建产物
 **/node_modules/
 
+# drawio 导出的 SVG 复习导图（2026-12-19）：内含 base64 压缩图形数据，会触发密钥扫描的
+# AKIA 规则误报（图形数据里恰好出现 akiAMi... 的大小写混杂串，非真实 AWS key）。
+# 文件保留在本地供复习，不入库；若确认要入库，可手动 git add -f 强制添加。
+复习/Linux/linux_net.drawio.svg
+复习/Linux/linux_sys.drawio.svg
+
