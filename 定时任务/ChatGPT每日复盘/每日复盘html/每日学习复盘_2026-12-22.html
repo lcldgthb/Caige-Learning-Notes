@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>每日学习复盘｜2026-12-22</title><style>
+:root{color-scheme:light;--ink:#172a3b;--accent:#075f61;--paper:#f1f6f6}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.75 system-ui,sans-serif}main{max-width:920px;margin:auto;padding:22px}header,section,nav{background:white;border:1px solid #dbe7e8;border-radius:16px;padding:clamp(17px,4vw,32px);margin:14px 0}header{background:#143b45;color:white}header a{color:#b7fbec}h1,h2,h3{line-height:1.35}h1{font-size:clamp(28px,5vw,42px);margin:.4em 0}h2{margin-top:0}a{color:var(--accent)}nav a{display:inline-block;margin:0 1em .3em 0}b.tag{display:inline-block;background:#daf1ed;color:#135c54;padding:0 .65em;border-radius:2em;font-size:.78em}b.warn{background:#fff1d9;color:#835211}code{overflow-wrap:anywhere}pre{white-space:pre;overflow:auto;padding:12px;background:#152b38;color:#e5f8fa;border-radius:8px;font:14px/1.55 ui-monospace,Consolas,monospace}details{background:#f0f7f7;border-radius:8px;padding:10px 15px;margin:12px 0}summary{cursor:pointer;font-weight:650}.table{overflow:auto}table{width:100%;border-collapse:collapse;font-size:.95em}td,th{padding:8px 9px;border:1px solid #dbe7e8;text-align:left}th{background:#e9f3f2}footer{padding:12px}@media print{body,header{background:white;color:#172a3b}header a{color:#075f61}main{padding:0}pre{background:#eee;color:black}section{break-inside:auto}h2,h3{break-after:avoid}}</style></head>
+<body><main><header><a href="../学习总览.html">← 学习总览</a><p>2026.12.22｜北京时间 22:00 截止</p><h1>每日学习复盘</h1><p>核心是数据结构题目复核：1–20 题概念与复杂度，21–25 题哈夫曼树、单源最短路、遍历与森林、关键路径、最小生成树。五道计算题已对照原图并用程序独立验算。另整理 PowerShell、Windows 连接、文档排版和通识微课。</p></header>
+<nav aria-label="章目录"><a href="#basics">基础题</a><a href="#huffman">哈夫曼</a><a href="#shortest">最短路</a><a href="#tree">二叉树</a><a href="#aoe">关键路径</a><a href="#mst">最小生成树</a><a href="#ps">PowerShell</a><a href="#tools">工具排查</a><a href="#heat">热传导</a><a href="#checks">核对结果</a></nav>
+<section id="basics"><h2>01｜数据结构基础题：概念要分层</h2><b class="tag">已讨论 · 无个人独立测评</b><p>你提供了 10 道单选、10 道判断及一套答案，要求检查是否正确并汇总。原回复将 19 题由对改错，指出 5、8、18 题有口径问题。</p>
+<h3>题 1–10：复杂度、逻辑结构和存储结构</h3><div class="table"><table><thead><tr><th>题目</th><th>记忆点</th></tr></thead><tbody>
+<tr><td>1、7、8：复杂度</td><td>执行次数可能随规模和初始数据状态变化；双重独立循环共 mn 次，内层范围随 i 变时求和 n(n+1)/2。</td></tr>
+<tr><td>2、6：算法定义</td><td>解决问题的有限运算步骤。五性质：输入、输出、有穷性、确定性、可行性。可读性、健壮性属于质量要求，不是定义五要素。</td></tr>
+<tr><td>3、4、9、10：结构</td><td>逻辑结构关注元素关系：线性与非线性（树、图）；物理结构关注存储实现：顺序存储需要逻辑上相邻元素在规定存储单元中连续安排，链式存储通过链接连接。</td></tr></tbody></table></div>
+<details open><summary>争议题与考试口径</summary><ul><li>第 5 题题干写“算法的目的”，但 B 对应的是分析算法效率以便改进。若实际是“算法分析的目的”，B 才合理；按题意推断不等于官方答案。</li><li>第 8 题内层 i 次，即 Σ(i=1…n)i；即使 p 乘到 j=0 后变为零，循环并不会自动退出。O(n²)（更精确 Θ(n²)）。原文注明 D 可能显示为 O(n^n)，两种表达不同，不能把印刷问题当作已核实。</li><li>第 12 题应区分数据元素（基本单位）与数据项（不可再分的最小数据单位）；不同教材将“数据处理最小单位”表述不同，原回复按题库选择对。</li><li>第 13、19 题：复杂度分析通常独立于具体计算机和语言，实测耗时受编译器、硬件、实现影响。语言越高级必然越慢不是定理，第19题改为错有充分理由。</li><li>第 15、16 题：程序与算法不是可无条件互换的词。持续运行的服务程序不必满足有限步骤终止；具体高级语言实现可以体现算法，但题干中的“就是”需结合教材定义，原答按题库选错。</li><li>第18题：最坏复杂度是常用默认口径之一，但最好、平均、最坏均可分析；严格定义不能把时间复杂度一概等同于最坏上界。原答按传统题库选对，不是普遍定理。</li></ul></details>
+<p>原对话建议答案（带上述限定）：单选 <strong>CCCCB DADAA</strong>；判断 <strong>BABAB BAABA</strong>。没有标准答案或教师评分，不能宣称全部正确。</p><a href="https://chatgpt.com/c/6b2a2ff6-cef0-83ee-af7c-ee41eba69837?messageId=903d9205-1a9f-54f1-9c56-8477a840e606">原对话：20 题复核</a></section>
+<section id="huffman"><h2>02｜题21：哈夫曼树与前缀译码</h2><b class="tag">原图核对、独立验算通过</b><p>每个码字是一条从根到叶的路径，左 0、右 1。题目给的是编码而不是频率，因此无需重新选择最小权合并顺序。重建得到：</p>
+<pre>根
+├─0
+│  ├─0
+│  │  ├─0 ─┬─0 c
+│  │  │    └─1 h
+│  │  └─1 e
+│  └─1
+│     ├─0 ─┬─0 a
+│     │    └─1 d
+│     └─1 f
+└─1
+   ├─0 b
+   └─1 g</pre>
+<p>前缀码读到叶节点就回根，无分隔符也能唯一拆分。逐段译码：<code>0100 | 011 | 001 | 001 | 011 | 11 | 0101</code>，结果 <strong>afeefgd</strong>。反向编码与原图 22 比特完全一致；逐段匹配均唯一。</p></section>
+<section id="shortest"><h2>03｜题22：Dijkstra 单源最短路径</h2><b class="tag">原图方向与权值已核对</b><p>每轮从未确定顶点中选当前最小的距离，随后沿其出边松弛：d[v]=min(d[v],d[u]+w)。权值非负时才能如此确定最短距离；特别注意原图 F→E 而非 E→F。</p><div class="table"><table><thead><tr><th>时点</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th><th>选出</th></tr></thead><tbody>
+<tr><td>初始</td><td>7</td><td>∞</td><td>3</td><td>∞</td><td>∞</td><td>D</td></tr>
+<tr><td>D 松弛后</td><td>5</td><td>9</td><td>3</td><td>8</td><td>∞</td><td>B</td></tr>
+<tr><td>B 松弛后</td><td>5</td><td>7</td><td>3</td><td>8</td><td>14</td><td>C</td></tr>
+<tr><td>C 松弛后</td><td>5</td><td>7</td><td>3</td><td>8</td><td>14</td><td>E</td></tr>
+<tr><td>E 松弛后</td><td>5</td><td>7</td><td>3</td><td>8</td><td>14</td><td>F</td></tr></tbody></table></div><p>选择顺序 D、B、C、E、F。枚举全部简单路径复核：B=5（ADB），C=7（ADBC），D=3（AD），E=8（ADE 或 ADBCE），F=14（ADBF）。等长时可保留先找到的一条。最短路树仅是从单一源点到每点都最短，不能当成一般 MST。</p></section>
+<section id="tree"><h2>04｜题23：先序、中序还原二叉树与转换森林</h2><b class="tag">原图与遍历均复算</b><p>先序 EFHIGJK、中序 HFIEJKG。先序首元素 E 是根；中序按 E 切开，左 HFI，右 JKG，再递归。在结点值互异时，这两种遍历唯一确定二叉树。</p>
+<pre>      E
+     / \
+    F   G
+   / \  /
+  H   I J
+         \
+          K</pre>
+<p>后序（左右根）<strong>HIFKJGE</strong>；层序（按层从左到右）<strong>EFGHIJK</strong>。代码递归重建及 BFS 复核一致。</p><p>左孩子右兄弟表示法：二叉树左边表示第一个孩子，右边表示下一个兄弟。E 的右兄弟 G 是第二棵树根；F 的右兄弟 I 同为 E 的孩子；J 的右兄弟 K 同为 G 的孩子。</p>
+<pre>森林：
+E          G
+├ F        ├ J
+│ └ H      └ K
+└ I</pre></section>
+<section id="aoe"><h2>05｜题24：AOE 关键路径</h2><b class="tag">原图方向、完整路径枚举均核对</b><p>事件最早时间 Ve 从前向后取各前驱完成时间的最大值；最迟时间 Vl 从终点倒推取各后继允许开始时间的最小值。与最短路径不同，工程完工要等所有依赖完成。</p><div class="table"><table><thead><tr><th>事件</th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th><th>G</th><th>H</th></tr></thead><tbody><tr><th>Ve</th><td>0</td><td>3</td><td>5</td><td>8</td><td>12</td><td>15</td><td>10</td><td>18</td></tr><tr><th>Vl</th><td>0</td><td>3</td><td>11</td><td>8</td><td>12</td><td>15</td><td>10</td><td>18</td></tr></tbody></table></div>
+<p>边 G→E 权值 2。关键活动满足 Ve(u)=Vl(v)−w(u,v)，而不是简单地要求两个端点都是关键事件。最长路径唯一，为 <strong>A→B→D→G→E→F→H，工期 18</strong>。例如 A→C 最早开始 0、最迟开始 11−5=6，余量 6。</p></section>
+<section id="mst"><h2>06｜题25：Prim / Kruskal 最小生成树</h2><b class="tag">独立枚举 121 棵生成树验证</b><p>6 个顶点最终选 5 条边。Prim 从点 1 开始，选择跨越已选集合与未选集合的最小边；Kruskal 按全图权重从小到大，跳过会形成环的边。</p>
+<div class="table"><table><thead><tr><th>顺序</th><th>Prim</th><th>Kruskal</th></tr></thead><tbody><tr><td>1</td><td>1–3（5）</td><td>4–6（4）</td></tr><tr><td>2</td><td>3–4（6）</td><td>1–3（5）</td></tr><tr><td>3</td><td>4–6（4）</td><td>3–4（6）</td></tr><tr><td>4</td><td>6–5（9）</td><td>5–6（9）</td></tr><tr><td>5</td><td>1–2（12）</td><td>1–2（12）</td></tr></tbody></table></div>
+<pre>2 ─12─ 1 ─5─ 3 ─6─ 4 ─4─ 6 ─9─ 5</pre>
+<p>总权值 <strong>36</strong>。原图 10 条边，枚举 C(10,5)=252 个组合，用并查集判环，得到 121 棵有效生成树，最小权值 36 且仅一个最优组合。Prim 起点、Kruskal 全局排序是选边过程差异，不影响最优总权值。题干场景描述“线路”，但实际明确要求 MST，不是一般旅行商最短游览路线。</p><a href="https://chatgpt.com/c/6b2a26c2-5778-83ee-a092-ae6545699641?messageId=0e2185e9-16ab-519f-ab34-c91cba480df9">原对话：21–25 题（五张原图已查看；无正式得分）</a></section>
+<section id="ps"><h2>07｜PowerShell：对象管道是核心区别</h2><b class="tag">30 个命令与技巧已讨论</b><p>将 Windows 开发和 Linux 学习联系起来：PowerShell 的 cmdlet 管道传递对象，不只是字符串，能够直接用文件大小、进程 ID 等属性排序筛选；外部程序之间与原生对象管道仍不完全相同。</p><pre>Get-Command g++ -All # 确认命令实际来源，排查 PATH 冲突
+Get-ChildItem -File | Sort-Object Length -Descending | Select-Object -First 5 Name,Length # 找最大的五个文件
+Get-ChildItem -Recurse -Filter '*.cpp' | Select-String 'pthread' # 定位包含关键字的源码
+Get-Process | Sort-Object WorkingSet64 -Descending | Select-Object -First 5 Name,Id,WorkingSet64 # 观察进程内存
+Get-NetTCPConnection -State Listen -LocalPort 8080 # 查本地监听端口
+Test-NetConnection github.com -Port 443 # 测试指定 TCP 端口而非仅 ping
+g++ main.cpp -std=c++17 -Wall -Wextra -o main.exe # 编译并启用警告
+$LASTEXITCODE # 读取上一个外部程序退出码
+Remove-Item *.o -WhatIf # 仅预览将删除的对象</pre>
+<p>其余命令分组：文件目录（Get-Location、Set-Location、New-Item、Copy-Item、Move-Item、Get-Content）、对象处理（Where-Object、ForEach-Object、Measure-Object）、日志与重定向、环境变量、SSH/SCP、压缩解压、历史和快捷键。SCP 指定端口用大写 P，SSH 用小写 p；PowerShell 临时改 PATH 只对当前进程及子进程生效，不能据此判定已永久修好。Ctrl+R 等快捷键依赖 PSReadLine 实际配置。</p><p>原会话报告其 PowerShell 环境及部分开发命令已找到；今天 Dot 实际核实 Git、Node、Codex、Claude、DSH 的命令路径和版本，不能由此推断用户已掌握所有命令。</p><a href="https://chatgpt.com/c/6b2a0697-a6c0-83ee-88bc-8fd43bfcf193?messageId=e9df9f69-60aa-56f5-9fde-3847b3894b86">原对话：30 个 PowerShell 命令</a></section>
+<section id="tools"><h2>08｜环境连接、Conductor 与文档排版</h2><h3>Windows 断连</h3><b class="tag">本机已实际连通 · 根因未定位</b><p>原会话称日志显示多次 EOF、WebSocket/TLS 读取故障和一次凭证过期。机器开机、列表显示 online、成功连接执行、具体文件能否写入是四种不同证据。Dot 今日两次本机连通并完成通识归档，但不足以说明长连接故障永久消失。代理、网络、客户端、云端均只是候选原因，并未重新读取私人客户端日志确认。</p><a href="https://chatgpt.com/c/6b2a07e7-cf58-83ee-be87-d2129043c560?messageId=ebb6b1d1-9a89-5c8f-95ef-757a0368a295">原对话：连接故障排查</a>
+<h3>Conductor 本机检查</h3><b class="tag warn">安装未完成</b><p>实际查到 Codex 0.175.0、Claude Code 2.1.354、DeepSeek Harness 0.2.2-rc.5、Node 24.15.0；Git Bash 已在 Git 安装目录，但不在当前 PATH。此前 ZIP 与读取的 Conductor v0.20.1 源码表明，插件不只负责派工，还带会话钩子、自动面板及账号轮换。第三方插件注册被安全审批拒绝，未运行模型、未改配置，已单独询问确认。DeepSeek headless 帮助启动时受只读环境的目录创建限制；不是证明 CLI 不支持某参数。</p><a href="https://chatgpt.com/c/6b28c6a5-5bbc-83ee-a8c8-4d38733259dc">原对话：多模型协作</a>
+<h3>WPS / .doc 图片半遮挡</h3><b class="tag">可能原因已讨论 · 未确认修复</b><p>截图拖动图片时完整显示，提示图片内容本身可能完好，嵌入型图片被段落固定行距裁剪，或者浮动图层/表格覆盖。嵌入型图片相当于大字符；固定行距 16 磅装不下约 83 磅的图片，可能剪去上部。浮于文字上方可避开文本层遮挡，保持表格版式时改为允许图片高度的行距更合理。尚未检查原始 doc，不能断定确切根因。</p><a href="https://chatgpt.com/c/6b2a017c-9ba8-83ee-95dc-433bd6d0cdc7?messageId=f922bad0-d151-5e12-b195-8c3c9e79e3bd">原对话：图片遮挡</a></section>
+<section id="heat"><h2>09｜通识：金属为何摸起来比木头更冷？</h2><b class="tag">已讲解 · 独立 HTML 和总集已归档</b><p>同室放置的金属和木头可能温度相同，但接触皮肤时热交换速率不同。金属通常导热更快，手失热更快，感觉冷；如果物体比皮肤热，金属反而可能更烫。短时接触更完整的描述是热感受率，既受热导率影响，也受密度、比热容影响；还要考虑接触条件。微课的室温 20℃、皮肤 32℃ 只是教学假设，未实测。</p><p>今天 20:00 通识独立任务将该 HTML 和同名总集 v9 写入 D 盘并回读哈希，12/19–21 原日报仍在。此归档与本报告分开。</p><a href="https://chatgpt.com/c/6afc2101-d2c0-83e9-91a8-8009b33d811a?messageId=de212fc1-38e0-4598-86fa-a87d7564e46a">原对话：热传导与热感觉</a></section>
+<section id="checks"><h2>本次已核对／未核实</h2><ul><li>阅读了 1–20 题原文和回答；对第21–25题五张原图逐一检查文字、箭头和权值。在云端用 Python 独立译码、枚举图中简单路径、重建二叉树、计算关键路径与枚举全部候选生成树，结果一致。</li><li>核对了 PowerShell、连接、文档排版、通识聊天及 Dot 当日记录。没有把建议选项当官方答案、没有替用户提交答卷、没有将助理验算算作个人独立掌握。</li><li>北京时间 12 月 22 日晚间固定复盘覆盖可见相关交流；全局检索非完整导出，未访问 Windows 聊天缓存，不保证其他会话或遗漏的后续消息均已覆盖。不安排次日作业，不写 GitHub。</li></ul></section><footer><a href="../学习总览.html">返回学习总览</a></footer></main></body></html>
